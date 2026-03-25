@@ -1,28 +1,35 @@
 package model;
 
 import java.time.LocalDateTime;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class Topic {
-    private int id;
+    private static int counter = 0;
+    private Integer id;
     private String title;
     private String description;
     private boolean completed;
     private LocalDateTime completedAt;
 
+    // Constructors
     public Topic(){
+        this.id = 0;
         this.title = "Unknown";
         this.description = "Unknown";
         this.completed = false;
+        this.completedAt = LocalDateTime.now();
     }
 
     public Topic(String title, String description, boolean completed){
+        this.id = ++counter;
         this.title = title;
         this.description = description;
         this.completed = completed;
+        this.completedAt = LocalDateTime.now();
     }
 
     // Getters
-    public int getId(){
+    public Integer getId(){
         return id;
     }
 
@@ -44,11 +51,8 @@ public class Topic {
 
 
     // Setters
-    public void setId(int id){
-        if (id <= 0){
-            throw new IllegalArgumentException("Invalid id");
-        }
-        this.id = id;
+    public void setId(AtomicInteger id){
+
     }
 
     public void setTitle(String title){
@@ -65,7 +69,9 @@ public class Topic {
         this.description = description;
     }
 
-
     public static void main(String[] args) {
     }
+
+
+
 }
