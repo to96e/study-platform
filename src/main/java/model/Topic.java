@@ -4,7 +4,6 @@ import java.time.LocalDateTime;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class Topic {
-    private static int counter = 0;
     private Integer id;
     private String title;
     private String description;
@@ -12,20 +11,19 @@ public class Topic {
     private LocalDateTime completedAt;
 
     // Constructors
-    public Topic(){
-        this.id = 0;
-        this.title = "Unknown";
-        this.description = "Unknown";
-        this.completed = false;
-        this.completedAt = LocalDateTime.now();
-    }
+    public Topic(){};
 
     public Topic(String title, String description, boolean completed){
-        this.id = ++counter;
+        if (title == null || title.trim().isEmpty()){
+            throw new IllegalArgumentException("Title cannot be empty");
+        }
+        if (description == null || description.trim().isEmpty()) {
+            throw new IllegalArgumentException("Description cannot be empty");
+        }
         this.title = title;
         this.description = description;
         this.completed = completed;
-        this.completedAt = LocalDateTime.now();
+        this.completedAt = null;
     }
 
     // Getters
@@ -51,27 +49,35 @@ public class Topic {
 
 
     // Setters
-    public void setId(AtomicInteger id){
-
+    public void setId(Integer id){
+        this.id = id;
     }
 
     public void setTitle(String title){
-        if (title == null || title.trim().isEmpty()){
-            throw new IllegalArgumentException("Title cannot be empty");
-        }
         this.title = title;
     }
 
     public void setDescription(String description) {
-        if (description == null || description.trim().isEmpty()) {
-            throw new IllegalArgumentException("Description cannot be empty");
-        }
         this.description = description;
+    }
+
+    // Another methods
+    public void markAsCompleted(){
+        this.completed = true;
+        this.completedAt = LocalDateTime.now();
+    }
+
+    @Override
+    public String toString(){
+        return "Topic{" +
+                "id= " + id + "; " +
+                "title= " + title + "; " +
+                "description= " + description + "; " +
+                "completed= " + completed + "; " +
+                "completedAt= " + completedAt + "; " +
+                "}";
     }
 
     public static void main(String[] args) {
     }
-
-
-
 }

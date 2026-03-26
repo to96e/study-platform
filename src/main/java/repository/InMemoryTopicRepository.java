@@ -16,7 +16,9 @@ public class InMemoryTopicRepository implements TopicRepository {
 
     @Override
     public Optional<Topic> findByTitle(String title){
-        return Optional.ofNullable(storage.get(title));
+        return storage.values().stream()
+                .filter(topic -> topic.getTitle().equalsIgnoreCase(title))
+                .findFirst();
     }
 
     @Override
@@ -27,7 +29,7 @@ public class InMemoryTopicRepository implements TopicRepository {
     @Override
     public Topic save(Topic topic) {
         if (topic.getId() == null) {
-            topic.setId(idGenerator);
+            topic.setId(idGenerator.getAndIncrement());
         }
         storage.put(topic.getId(), topic);
         return topic;
