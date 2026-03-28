@@ -26,6 +26,15 @@ public class Topic {
         this.completedAt = null;
     }
 
+    public Topic(String title, String description){
+        if (title == null || title.trim().isEmpty()){
+            throw new IllegalArgumentException("Title cannot be empty");
+        }
+        if (description == null || description.trim().isEmpty()) {
+            throw new IllegalArgumentException("Description cannot be empty");
+        }
+    }
+
     // Getters
     public Integer getId(){
         return id;
