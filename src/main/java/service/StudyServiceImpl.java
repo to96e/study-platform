@@ -25,7 +25,7 @@ public class StudyServiceImpl implements StudyService{
     }
 
     @Override
-    public List<Topic> getAllTopic(){
+    public List<Topic> getAllTopics(){
         return new ArrayList<>(repository.findAll());
     }
 
@@ -48,8 +48,11 @@ public class StudyServiceImpl implements StudyService{
     public Topic completeTopic(Integer id){
         Topic topic = repository.findById(id)
                 .orElseThrow(() -> new TopicNotFoundException(id));
+        if topic.isCompleted(){
+            return (String.format("Topic was already completed", topic))
+        }
         topic.markAsCompleted();
-        return repository.save(topic);
+        return repository.save(topic);      // completeTopic дважды для одной и той же темы? Нужно ли это предотвращать или это допустимое поведение?
     }
 
     @Override
@@ -64,7 +67,7 @@ public class StudyServiceImpl implements StudyService{
 
     @Override
     public double getProgressPercentage(){
-        if (getCompletedCount() == 0){
+        if (getTotalCount() == 0){
             return 0;
         }
         else {

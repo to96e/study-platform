@@ -7,7 +7,7 @@ import java.util.Optional;
 
 public interface StudyService {
     Topic createTopic(String title, String description);
-    List<Topic> getAllTopic();
+    List<Topic> getAllTopics();
     Optional<Topic> getByTitle(String title);
     Optional<Topic> getdById(Integer id);
     void deleteTopic(Integer id);

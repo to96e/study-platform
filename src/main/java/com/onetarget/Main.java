@@ -1,5 +1,6 @@
 package com.onetarget;
 
+import exception.TopicNotFoundException;
 import model.Topic;
 import repository.InMemoryTopicRepository;
 import repository.TopicRepository;
@@ -28,12 +29,25 @@ public class Main {
     public static void main(String[] args) {
         TopicRepository repository = new InMemoryTopicRepository();
         StudyService service = new StudyServiceImpl(repository);
-        Topic dataType = new Topic("Примитивные типы данных джава", "Возможно нет необходимости учить, просто проверить знания", false);
-        Topic syntaxis = new Topic("Синтаксис", "Пока на рандом добавил", false);
-        repository.save(dataType);
-        repository.save(syntaxis);
+        service.createTopic("Java Stream API", "Изучить Stream API, лямбды, опциональные операции");
+        service.createTopic("Spring Boot Basics", "Основы Spring Boot, Dependency Injection");
+        service.createTopic("PostgreSQL", "Работа с PostgreSQL, JDBC");
+
         printProgressBar(service.getProgressPercentage());
-        service.completeTopic(1);
+
+        service.completeTopic(3);
         printProgressBar(service.getProgressPercentage());
+
+        try{
+            service.completeTopic(5);
+        }
+        catch (TopicNotFoundException e){
+            System.err.println(e.getMessage());
+        }
+        System.out.println(repository.findAll());
+
+        Topic topic1 = service.getAllTopics().get(0);
+        topic1.markAsCompleted();
+        System.out.println(repository.findAll());
     }
 }
