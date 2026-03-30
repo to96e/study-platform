@@ -16,7 +16,7 @@ public class InMemoryTopicRepository implements TopicRepository {
 
     @Override
     public Optional<Topic> findByTitle(String title){
-        return storage.values().stream()
+        return storage.values().stream()                                                    // ИЗУЧИТЬ
                 .filter(topic -> topic.getTitle().equalsIgnoreCase(title))
                 .findFirst();
     }

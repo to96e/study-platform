@@ -49,5 +49,8 @@ public class Main {
         Topic topic1 = service.getAllTopics().get(0);
         topic1.markAsCompleted();
         System.out.println(repository.findAll());
+        service.completeTopic(3);
+        System.out.println(repository.findAll());
+        System.out.println(service.getByTitle("Huy"));
     }
 }

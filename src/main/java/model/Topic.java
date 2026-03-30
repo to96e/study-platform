@@ -33,6 +33,8 @@ public class Topic {
         if (description == null || description.trim().isEmpty()) {
             throw new IllegalArgumentException("Description cannot be empty");
         }
+        this.title = title;
+        this.description = description;
     }
 
     // Getters

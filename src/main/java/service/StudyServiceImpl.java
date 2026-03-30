@@ -48,11 +48,15 @@ public class StudyServiceImpl implements StudyService{
     public Topic completeTopic(Integer id){
         Topic topic = repository.findById(id)
                 .orElseThrow(() -> new TopicNotFoundException(id));
-        if topic.isCompleted(){
-            return (String.format("Topic was already completed", topic))
+        if (topic.isCompleted()){
+            System.out.println("Topic already is completed");
+            return topic;
         }
-        topic.markAsCompleted();
-        return repository.save(topic);      // completeTopic дважды для одной и той же темы? Нужно ли это предотвращать или это допустимое поведение?
+        else {
+            topic.markAsCompleted();
+            return repository.save(topic);
+        }
+
     }
 
     @Override
