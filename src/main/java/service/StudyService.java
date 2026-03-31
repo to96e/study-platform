@@ -1,5 +1,6 @@
 package service;
 
+import model.StudySession;
 import model.Topic;
 
 import java.util.List;
@@ -17,4 +18,13 @@ public interface StudyService {
     int getTotalCount();
     long getCompletedCount();
     double getProgressPercentage();
+
+
+    // StudySession
+    StudySession addStudySession(Integer topicId, String note);
+    List<StudySession> getAllSessions();
+    List<StudySession> getSessionByTopic(Integer topicId);
+
+    int getStudyStreak();
+
 }

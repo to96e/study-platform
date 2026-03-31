@@ -18,7 +18,6 @@ public class StudySession {
         if (note == null || note.trim().isEmpty()){
             throw new IllegalArgumentException("Note cannot be empty");
         }
-
         this.topicId = topicId;
         this.note = note;
         this.filePath = filePath;

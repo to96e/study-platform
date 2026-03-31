@@ -1,21 +1,29 @@
 package service;
 
 import exception.TopicNotFoundException;
+import model.StudySession;
 import model.Topic;
 import repository.InMemoryTopicRepository;
+import repository.StudySessionRepository;
 import repository.TopicRepository;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 public class StudyServiceImpl implements StudyService{
 
     public final TopicRepository repository;
+    public final StudySessionRepository sessionRepository;
 
-    public StudyServiceImpl(TopicRepository repository){
+    public StudyServiceImpl(TopicRepository repository, StudySessionRepository sessionRepository){
         this.repository = repository;
+        this.sessionRepository = sessionRepository;
     }
+
 
     @Override
     public Topic createTopic(String title, String description){
@@ -77,6 +85,66 @@ public class StudyServiceImpl implements StudyService{
         else {
             return (double) getCompletedCount() / getTotalCount() * 100;
         }
+    }
+
+
+    // StudySession
+    @Override
+    public List<StudySession> getAllSessions(){
+        return sessionRepository.findAll();
+    }
+
+    @Override
+    public  List<StudySession> getSessionByTopic(Integer topicId){
+        return sessionRepository.findByTopicId(topicId);
+    }
+
+    @Override
+    public StudySession addStudySession(Integer topicId, String note){
+        Topic topic = repository.findById(topicId)
+                .orElseThrow(() -> new TopicNotFoundException(topicId));
+
+        StudySession session = new StudySession(topicId, note);
+        session.setStudiedAt(LocalDateTime.now());
+
+        return sessionRepository.save(session);
+    }
+
+    @Override
+    public int getStudyStreak(){
+        LocalDate currentData = LocalDate.now();
+        List<StudySession> allSessions = sessionRepository.findAll();
+        int streak = 0;
+
+        if (allSessions == null){
+            return 0;
+        }
+
+        allSessions.sort((s1, s2) -> s2.getStudiedAt().compareTo(s1.getStudiedAt()));           // ИЗУЧИТЬ
+
+        LocalDateTime lastSession = allSessions.get(0).getStudiedAt();
+        if (lastSession.toLocalDate().equals(currentData)){
+            streak += 1;
+        }
+        if (allSessions.size() == 1){
+            return streak;
+        }
+
+        LocalDateTime current = lastSession;
+
+        for(int i = 1; i < allSessions.size(); i++){
+            LocalDateTime prev = allSessions.get(i).getStudiedAt();
+            if (prev.toLocalDate().equals(current.toLocalDate().minusDays(1))){
+                streak++;
+                current = prev;
+            }
+            else {
+                break;
+            }
+        }
+
+        return streak;
+
     }
 
 }

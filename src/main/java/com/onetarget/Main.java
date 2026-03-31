@@ -2,7 +2,9 @@ package com.onetarget;
 
 import exception.TopicNotFoundException;
 import model.Topic;
+import repository.InMemoryStudySessionRepository;
 import repository.InMemoryTopicRepository;
+import repository.StudySessionRepository;
 import repository.TopicRepository;
 import service.StudyService;
 import service.StudyServiceImpl;
@@ -28,29 +30,34 @@ public class Main {
 
     public static void main(String[] args) {
         TopicRepository repository = new InMemoryTopicRepository();
-        StudyService service = new StudyServiceImpl(repository);
+        StudySessionRepository sessionRepository = new InMemoryStudySessionRepository();
+        StudyService service = new StudyServiceImpl(repository, sessionRepository);
+
         service.createTopic("Java Stream API", "Изучить Stream API, лямбды, опциональные операции");
         service.createTopic("Spring Boot Basics", "Основы Spring Boot, Dependency Injection");
-        service.createTopic("PostgreSQL", "Работа с PostgreSQL, JDBC");
 
-        printProgressBar(service.getProgressPercentage());
-
-        service.completeTopic(3);
-        printProgressBar(service.getProgressPercentage());
+        service.addStudySession(1, "Что то поделали");
 
         try{
-            service.completeTopic(5);
+            service.addStudySession(2, "");
         }
-        catch (TopicNotFoundException e){
-            System.err.println(e.getMessage());
+        catch (IllegalArgumentException e){
+            System.err.println("Error: " + e.getMessage());
         }
-        System.out.println(repository.findAll());
 
-        Topic topic1 = service.getAllTopics().get(0);
-        topic1.markAsCompleted();
-        System.out.println(repository.findAll());
-        service.completeTopic(3);
-        System.out.println(repository.findAll());
-        System.out.println(service.getByTitle("Huy"));
+        try{
+            service.addStudySession(5, "Bad id");
+        }
+        catch (TopicNotFoundException topicNotFoundException){
+            System.err.println("Error:" + topicNotFoundException.getMessage());
+        }
+
+        System.out.println("Всего сессий: " + service.getAllSessions().size());
+        System.out.println("Сессии по теме 1: " + service.getByTopic(1).size());
+        System.out.println("Текущий стрик (дней подряд): " + service.getStudyStreak());
+
+        System.out.println("\nПрогресс изучения тем:");
+        printProgressBar(service.getProgressPercentage());
+
     }
 }
