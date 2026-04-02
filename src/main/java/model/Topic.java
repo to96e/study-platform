@@ -72,6 +72,14 @@ public class Topic {
         this.description = description;
     }
 
+    public void setCompleted(boolean completed) {
+        this.completed = completed;
+    }
+
+    public void setCompletedAt(LocalDateTime completedAt) {
+        this.completedAt = completedAt;
+    }
+
     // Another methods
     public void markAsCompleted(){
         this.completed = true;

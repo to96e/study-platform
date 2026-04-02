@@ -1,9 +1,135 @@
 package repository;
 
+import exception.DatabaseException;
+import model.Topic;
 import util.DatabaseConnectionManager;
 
-public class JdbcTopicRepository {
-    private final DatabaseConnectionManager databaseConnectionManager = new DatabaseConnectionManager();
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+
+public class JdbcTopicRepository implements TopicRepository{
+
+    private Topic mapRow(ResultSet rs) throws SQLException{
+        Topic topic = new Topic();
+        topic.setId(rs.getInt("id"));
+        topic.setTitle(rs.getString("title"));
+        topic.setDescription(rs.getString("description"));
+        topic.setCompleted(rs.getBoolean("completed"));
+
+        Timestamp completedAt = rs.getTimestamp("completedAt");
+        topic.setCompletedAt(completedAt != null ? completedAt.toLocalDateTime() : null);
+
+        return topic;
+    }
+
+    @Override
+    public List<Topic> findAll() {
+        String sql = "SELECT id, title, description, completed, completedAt FROM topics ORDER BY id";
+
+        try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()){
+
+            List<Topic> topics = new ArrayList<>();
+            while (rs.next()) {
+                topics.add(mapRow(rs));
+            }
+            return topics;
+        } catch (SQLException e) {
+            throw new DatabaseException("Failled to find all topics", e);
+        }
+    }
+
+    @Override
+    public Optional<Topic> findById(Integer id) {
+        String sql = "SELECT id, title, description, completed, completedAt FROM topics WHERE id = ?";
+
+        try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql) {
+            stmt.setInt(1, id);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()){
+                return Optional.of(mapRow(rs));
+            }
+
+            return Optional.empty();
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Failled to find topic by id: " + id, e);
+        }
+    }
+
+    @Override
+    public Topic save(Topic topic) {
+        if (topic.getId() == null){
+            return insert(topic);
+        } else {
+            return update(topic);
+        }
+    }
+
+    public Topic insert(Topic topic){
+        String sql = "INSERT INTO topics (title, description, completed, completedAt) VALUES (?, ?, ?, ?)";
+
+        try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+
+            stmt.setString(1, topic.getTitle());
+            stmt.setString(2, topic.getDescription());
+            stmt.setBoolean(3, topic.isCompleted());
+            stmt.setTimestamp(4, topic.getCompletedAt() != null ? Timestamp.valueOf(topic.getCompletedAt())
+                    : null);
+            stmt.executeUpdate();
+
+            ResultSet generatedKeys = stmt.getGeneratedKeys();
+            if (generatedKeys.next()){
+                topic.setId(generatedKeys.getInt(1));
+            }
+
+            return topic;
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Failled to insert topic", e);
+        }
+    }
+
+    public Topic update(Topic topic){
+        String sql = "UPDATE topics SET title = ?, description = ?, completed = ?, completedAt = ? WHERE id = ?";
+
+        try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, topic.getTitle());
+            stmt.setString(2, topic.getDescription());
+            stmt.setBoolean(3, topic.isCompleted());
+            stmt.setTimestamp(4, topic.getCompletedAt() != null ? Timestamp.valueOf(topic.getCompletedAt())
+                    : null);
+            stmt.setInt(5, topic.getId());
+
+            stmt.executeUpdate();
+            return topic;
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Failled to insert topic", e);
+        }
+    }
+
+    @Override
+    public void deleteById(Integer id){
+        String sql = "DELETE FROM topics WHERE id = ?";
+
+        try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
+            PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, id);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            throw new DatabaseException("Failed to delete topic", e);
+        }
+    }
+
 
 
 }
