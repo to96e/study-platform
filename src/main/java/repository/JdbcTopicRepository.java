@@ -19,7 +19,7 @@ public class JdbcTopicRepository implements TopicRepository{
         topic.setDescription(rs.getString("description"));
         topic.setCompleted(rs.getBoolean("completed"));
 
-        Timestamp completedAt = rs.getTimestamp("completedAt");
+        Timestamp completedAt = rs.getTimestamp("completed_at");
         topic.setCompletedAt(completedAt != null ? completedAt.toLocalDateTime() : null);
 
         return topic;
@@ -27,7 +27,7 @@ public class JdbcTopicRepository implements TopicRepository{
 
     @Override
     public List<Topic> findAll() {
-        String sql = "SELECT id, title, description, completed, completedAt FROM topics ORDER BY id";
+        String sql = "SELECT id, title, description, completed, completed_at FROM topics ORDER BY id";
 
         try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql);
@@ -45,10 +45,10 @@ public class JdbcTopicRepository implements TopicRepository{
 
     @Override
     public Optional<Topic> findById(Integer id) {
-        String sql = "SELECT id, title, description, completed, completedAt FROM topics WHERE id = ?";
+        String sql = "SELECT id, title, description, completed, completed_at FROM topics WHERE id = ?";
 
         try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql) {
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, id);
             ResultSet rs = stmt.executeQuery();
             if (rs.next()){
@@ -63,6 +63,25 @@ public class JdbcTopicRepository implements TopicRepository{
     }
 
     @Override
+    public Optional<Topic> findByTitle(String title) {
+        String sql = "SELECT id, title, description, completed, completed_at FROM topics WHERE title = ?";
+
+        try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, title);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()){
+                return Optional.of(mapRow(rs));
+            }
+
+            return Optional.empty();
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Failled to find topic by title: " + title, e);
+        }
+    }
+
+    @Override
     public Topic save(Topic topic) {
         if (topic.getId() == null){
             return insert(topic);
@@ -71,8 +90,8 @@ public class JdbcTopicRepository implements TopicRepository{
         }
     }
 
-    public Topic insert(Topic topic){
-        String sql = "INSERT INTO topics (title, description, completed, completedAt) VALUES (?, ?, ?, ?)";
+    private Topic insert(Topic topic){
+        String sql = "INSERT INTO topics (title, description, completed, completed_at) VALUES (?, ?, ?, ?)";
 
         try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -96,8 +115,10 @@ public class JdbcTopicRepository implements TopicRepository{
         }
     }
 
-    public Topic update(Topic topic){
-        String sql = "UPDATE topics SET title = ?, description = ?, completed = ?, completedAt = ? WHERE id = ?";
+    private Topic update(Topic topic){
+        String sql = "UPDATE topics SET title = ?, description = ?, completed = ?, completed_at = ? WHERE id = ?";
+
+
 
         try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -113,7 +134,7 @@ public class JdbcTopicRepository implements TopicRepository{
             return topic;
 
         } catch (SQLException e) {
-            throw new DatabaseException("Failled to insert topic", e);
+            throw new DatabaseException("Failled to update topic", e);
         }
     }
 
@@ -126,7 +147,7 @@ public class JdbcTopicRepository implements TopicRepository{
             stmt.setInt(1, id);
             stmt.executeUpdate();
         } catch (SQLException e) {
-            throw new DatabaseException("Failed to delete topic", e);
+            throw new DatabaseException("Failed to delete topic with id: " + id, e);
         }
     }
 

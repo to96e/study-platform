@@ -2,10 +2,7 @@ package com.onetarget;
 
 import exception.TopicNotFoundException;
 import model.Topic;
-import repository.InMemoryStudySessionRepository;
-import repository.InMemoryTopicRepository;
-import repository.StudySessionRepository;
-import repository.TopicRepository;
+import repository.*;
 import service.StudyService;
 import service.StudyServiceImpl;
 
@@ -29,35 +26,8 @@ public class Main {
     }
 
     public static void main(String[] args) {
-        TopicRepository repository = new InMemoryTopicRepository();
+        TopicRepository repository = new JdbcTopicRepository();
         StudySessionRepository sessionRepository = new InMemoryStudySessionRepository();
         StudyService service = new StudyServiceImpl(repository, sessionRepository);
-
-        service.createTopic("Java Stream API", "Изучить Stream API, лямбды, опциональные операции");
-        service.createTopic("Spring Boot Basics", "Основы Spring Boot, Dependency Injection");
-
-        service.addStudySession(1, "Что то поделали");
-
-        try{
-            service.addStudySession(2, "");
-        }
-        catch (IllegalArgumentException e){
-            System.err.println("Error: " + e.getMessage());
-        }
-
-        try{
-            service.addStudySession(5, "Bad id");
-        }
-        catch (TopicNotFoundException topicNotFoundException){
-            System.err.println("Error:" + topicNotFoundException.getMessage());
-        }
-
-        System.out.println("Всего сессий: " + service.getAllSessions().size());
-        System.out.println("Сессии по теме 1: " + service.getByTopic(1).size());
-        System.out.println("Текущий стрик (дней подряд): " + service.getStudyStreak());
-
-        System.out.println("\nПрогресс изучения тем:");
-        printProgressBar(service.getProgressPercentage());
-
     }
 }
