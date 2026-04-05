@@ -21,10 +21,8 @@ public class InMemoryStudySessionRepository implements StudySessionRepository{
     }
 
     @Override
-    public List<StudySession> findByTopicId(Integer topicId){
-        return storage.values().stream()
-                .filter(session -> session.getTopicId().equals(topicId))
-                .collect(Collectors.toList());
+    public Optional<StudySession> findByTopicId(Integer topicId){
+        return  Optional.ofNullable(storage.get(topicId));
     }
 
     @Override

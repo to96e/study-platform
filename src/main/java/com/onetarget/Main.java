@@ -27,7 +27,10 @@ public class Main {
 
     public static void main(String[] args) {
         TopicRepository repository = new JdbcTopicRepository();
-        StudySessionRepository sessionRepository = new InMemoryStudySessionRepository();
+        StudySessionRepository sessionRepository = new JdbcStudySessionRepository();
         StudyService service = new StudyServiceImpl(repository, sessionRepository);
+
+        System.out.println(service.getAllTopics());
+        System.out.println(service.getAllSessions());
     }
 }

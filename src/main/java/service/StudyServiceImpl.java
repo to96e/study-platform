@@ -95,7 +95,7 @@ public class StudyServiceImpl implements StudyService{
     }
 
     @Override
-    public  List<StudySession> getSessionByTopic(Integer topicId){
+    public  Optional<StudySession> getSessionByTopic(Integer topicId){
         return sessionRepository.findByTopicId(topicId);
     }
 

@@ -30,16 +30,19 @@ public class JdbcTopicRepository implements TopicRepository{
         String sql = "SELECT id, title, description, completed, completed_at FROM topics ORDER BY id";
 
         try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql);
-             ResultSet rs = stmt.executeQuery()){
+             PreparedStatement stmt = conn.prepareStatement(sql)){
 
             List<Topic> topics = new ArrayList<>();
-            while (rs.next()) {
-                topics.add(mapRow(rs));
+
+            try (ResultSet rs = stmt.executeQuery()){
+                while (rs.next()) {
+                    topics.add(mapRow(rs));
+                }
+                return topics;
             }
-            return topics;
+
         } catch (SQLException e) {
-            throw new DatabaseException("Failled to find all topics", e);
+            throw new DatabaseException("Failed to find all topics", e);
         }
     }
 
@@ -49,13 +52,15 @@ public class JdbcTopicRepository implements TopicRepository{
 
         try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setInt(1, id);
-            ResultSet rs = stmt.executeQuery();
-            if (rs.next()){
-                return Optional.of(mapRow(rs));
-            }
 
-            return Optional.empty();
+            stmt.setInt(1, id);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return Optional.of(mapRow(rs));
+                }
+                return Optional.empty();
+            }
 
         } catch (SQLException e) {
             throw new DatabaseException("Failled to find topic by id: " + id, e);
@@ -68,13 +73,16 @@ public class JdbcTopicRepository implements TopicRepository{
 
         try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
+
             stmt.setString(1, title);
-            ResultSet rs = stmt.executeQuery();
-            if (rs.next()){
-                return Optional.of(mapRow(rs));
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()){
+                    return Optional.of(mapRow(rs));
+                }
+                return Optional.empty();
             }
 
-            return Optional.empty();
 
         } catch (SQLException e) {
             throw new DatabaseException("Failled to find topic by title: " + title, e);
@@ -103,13 +111,12 @@ public class JdbcTopicRepository implements TopicRepository{
                     : null);
             stmt.executeUpdate();
 
-            ResultSet generatedKeys = stmt.getGeneratedKeys();
-            if (generatedKeys.next()){
-                topic.setId(generatedKeys.getInt(1));
+            try (ResultSet generatedKeys = stmt.getGeneratedKeys()){
+                if (generatedKeys.next()){
+                    topic.setId(generatedKeys.getInt(1));
+                }
+                return topic;
             }
-
-            return topic;
-
         } catch (SQLException e) {
             throw new DatabaseException("Failled to insert topic", e);
         }
@@ -117,8 +124,6 @@ public class JdbcTopicRepository implements TopicRepository{
 
     private Topic update(Topic topic){
         String sql = "UPDATE topics SET title = ?, description = ?, completed = ?, completed_at = ? WHERE id = ?";
-
-
 
         try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
