@@ -95,7 +95,7 @@ public class StudyServiceImpl implements StudyService{
     }
 
     @Override
-    public  Optional<StudySession> getSessionByTopic(Integer topicId){
+    public  List<StudySession> getSessionByTopic(Integer topicId){
         return sessionRepository.findByTopicId(topicId);
     }
 
@@ -105,7 +105,6 @@ public class StudyServiceImpl implements StudyService{
                 .orElseThrow(() -> new TopicNotFoundException(topicId));
 
         StudySession session = new StudySession(topicId, note);
-        session.setStudiedAt(LocalDateTime.now());
 
         return sessionRepository.save(session);
     }

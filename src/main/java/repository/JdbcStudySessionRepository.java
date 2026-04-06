@@ -34,18 +34,16 @@ public class JdbcStudySessionRepository implements StudySessionRepository{
 
             List<StudySession> studySessions = new ArrayList<>();
 
-            try (ResultSet rs = stmt.executeQuery(sql)){
+            try (ResultSet rs = stmt.executeQuery()){
                 while (rs.next()){
                     studySessions.add(mapRow(rs));
                 }
-
                 return studySessions;
             }
+
         } catch (SQLException e) {
             throw new DatabaseException("Failed to find all study sessions", e);
         }
-
-
     }
 
     @Override
@@ -63,37 +61,39 @@ public class JdbcStudySessionRepository implements StudySessionRepository{
                 }
                 return Optional.empty();
             }
+
         } catch (SQLException e) {
             throw new DatabaseException("Failed to find study session by id: " + id, e);
         }
     }
 
     @Override
-    public Optional<StudySession> findByTopicId(Integer topicId){
-        String sql = "SELECT id, topic_id, note, file_path, studied_at FROM study_sessions WHERE topic_id = ?";
+    public List<StudySession> findByTopicId(Integer topicId){
+        String sql = "SELECT id, topic_id, note, file_path, studied_at FROM study_sessions WHERE topic_id = ? ORDER BY studied_at DESC";
 
         try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
             PreparedStatement stmt = conn.prepareStatement(sql)) {
 
+            List<StudySession> sessions = new ArrayList<>();
+
             stmt.setInt(1, topicId);
 
             try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    return Optional.of(mapRow(rs));
+                while (rs.next()) {
+                    sessions.add(mapRow(rs));
                 }
-
-                return Optional.empty();
             }
+
+            return sessions;
+
         } catch (SQLException e) {
             throw new DatabaseException("Failed to find study sessions with topic id" + topicId, e);
         }
-
-
     }
 
     @Override
     public StudySession save(StudySession studySession){
-        String sql = "INSERT INTO study_sessions (topic_id, note, file_path, studied_at)  VALUES (?, ?, ?)";
+        String sql = "INSERT INTO study_sessions (topic_id, note, file_path, studied_at)  VALUES (?, ?, ?, ?)";
 
         try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
             PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)){
@@ -103,14 +103,11 @@ public class JdbcStudySessionRepository implements StudySessionRepository{
             stmt.setString(3, studySession.getFilePath());
             stmt.setTimestamp(4, studySession.getStudiedAt() != null ? Timestamp.valueOf(studySession.getStudiedAt()) : null);
 
-            stmt.executeQuery();
-
-            try (ResultSet generatedKeys = stmt.getGeneratedKeys()) {
-                if (generatedKeys.next()) {
-                    studySession.setId(generatedKeys.getInt(1));
-                }
-                return studySession;
+            int affectedRows = stmt.executeUpdate();
+            if (affectedRows == 0){
+                throw new DatabaseException("Failed to insert study session, no rows affected", null);
             }
+            return studySession;
 
         } catch (SQLException e) {
             throw new DatabaseException("Failed to save study session. ", e);

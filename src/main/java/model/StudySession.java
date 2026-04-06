@@ -21,7 +21,7 @@ public class StudySession {
         this.topicId = topicId;
         this.note = note;
         this.filePath = filePath;
-        this.studiedAt = studiedAt;
+        this.studiedAt = LocalDateTime.now();
     }
 
 
@@ -68,16 +68,16 @@ public class StudySession {
         this.studiedAt = studiedAt;
     }
 
-
-
-    public String toString(Integer id, Integer topicId, String note, String filePath, LocalDateTime studiedAt){
+    @Override
+    public String toString(){
         return "Session: {" +
                 "id = " + id + "; " +
                 "topicId = " + topicId + "; " +
-                "note = " + note + "; " +
-                "filePath = " + filePath + "; " +
+                "note = '" + (note != null ? (note.substring(0, Math.min(note.length(), 30)) + "...'; ") : null) +
+                "filePath = '" + filePath + "; " +
                 "studiedAt = " + studiedAt + "; " +
                 "}";
     }
-
 }
+
+

@@ -13,6 +13,7 @@ public class InMemoryStudySessionRepository implements StudySessionRepository{
     @Override
     public List<StudySession> findAll(){
         return new ArrayList<>(storage.values());
+
     }
 
     @Override
@@ -21,8 +22,8 @@ public class InMemoryStudySessionRepository implements StudySessionRepository{
     }
 
     @Override
-    public Optional<StudySession> findByTopicId(Integer topicId){
-        return  Optional.ofNullable(storage.get(topicId));
+    public List<StudySession> findByTopicId(Integer topicId){
+        return  new ArrayList<>(storage.values());
     }
 
     @Override

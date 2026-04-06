@@ -23,7 +23,7 @@ public interface StudyService {
     // StudySession
     StudySession addStudySession(Integer topicId, String note);
     List<StudySession> getAllSessions();
-    Optional<StudySession> getSessionByTopic(Integer topicId);
+    List<StudySession> getSessionByTopic(Integer topicId);
 
     int getStudyStreak();
 
