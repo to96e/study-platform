@@ -13,6 +13,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.HashMap;
 
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
@@ -48,41 +49,42 @@ public class Main {
             e.printStackTrace();
         }
 
-        service.createTopic("Title1", "description2");
-        service.createTopic("Title2", "description2");
-        service.createTopic("Title3", "description2");
-
-        System.out.println(service.getAllTopics());
-        System.out.println(service.getAllSessions());
-
-        try {
-            service.addStudySession(99, "Test1");
-        } catch (TopicNotFoundException e) {
-            System.err.println(e.getMessage());
-        }
-
-        try {
-            System.out.println(service.getSessionByTopic(99));
-        } catch (SessionNotFoundException e) {
-            System.err.println(e.getMessage());
-        }
-
-        try {
-            service.addStudySession(13, "Test2");
-            System.out.println(service.getSessionByTopic(13));
-        } catch (TopicNotFoundException e) {
-            System.err.println(e.getMessage());
-        } catch (DatabaseException databaseException) {
-            System.err.println(databaseException.getMessage());
-        }
-
-        try {
-            service.completeTopic(15);
-        } catch (TopicNotFoundException e) {
-            System.err.println(e.getMessage());
-        }
-
-        System.out.println(service.getAllTopics());
-        System.out.println(service.getAllSessions());
+//        service.createTopic("Title1", "description2");
+//        service.createTopic("Title2", "description2");
+//        service.createTopic("Title3", "description2");
+//
+//        System.out.println(service.getAllTopics());
+//        System.out.println(service.getAllSessions());
+//
+//        try {
+//            service.addStudySession(99, "Test1");
+//        } catch (TopicNotFoundException e) {
+//            System.err.println(e.getMessage());
+//        }
+//
+//        try {
+//            System.out.println(service.getSessionByTopic(99));
+//        } catch (SessionNotFoundException e) {
+//            System.err.println(e.getMessage());
+//        }
+//
+//        try {
+//            service.addStudySession(13, "Test2");
+//            System.out.println(service.getSessionByTopic(13));
+//        } catch (TopicNotFoundException e) {
+//            System.err.println(e.getMessage());
+//        } catch (DatabaseException databaseException) {
+//            System.err.println(databaseException.getMessage());
+//        }
+//
+//        try {
+//            service.completeTopic(15);
+//        } catch (TopicNotFoundException e) {
+//            System.err.println(e.getMessage());
+//        }
+//
+//        System.out.println(service.getAllTopics());
+//        System.out.println(service.getAllSessions());
     }
+
 }

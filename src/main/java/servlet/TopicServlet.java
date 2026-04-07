@@ -40,7 +40,7 @@ public class TopicServlet extends HttpServlet {
         String path = req.getPathInfo();
 
         if ("/api".equals(path)) {
-            resp.setContentType("applecation/json");
+            resp.setContentType("application/json");
 
             List<Topic> topics = service.getAllTopics();
             double progress = service.getProgressPercentage();
@@ -60,5 +60,29 @@ public class TopicServlet extends HttpServlet {
         throws ServletException, IOException {
 
         String path = req.getPathInfo();
+
+        if ("/complete".equals(path)) {
+            String idParam = req.getParameter("id");
+            if (idParam != null) {
+                try {
+                    service.completeTopic(Integer.parseInt(idParam));
+                } catch (Exception e) {
+                    resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                    resp.getWriter().write(e.getMessage());
+                    return;
+                }
+            }
+        }
+        // POST /topics (создание темы)
+        else {
+            String title = req.getParameter("title");
+            String description = req.getParameter("description");
+
+            if (title != null && !title.trim().isEmpty()) {
+                service.createTopic(title, description);
+            }
+        }
+
+        resp.sendRedirect("/topics");
     }
 }
