@@ -1,6 +1,8 @@
 package servlet;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -31,11 +33,16 @@ public class TopicServlet extends HttpServlet {
                 new JdbcStudySessionRepository()
         );
         mapper = new ObjectMapper();
+        mapper.registerModule(new JavaTimeModule());
+        mapper.disable(SerializationFeature.WRITE_DURATIONS_AS_TIMESTAMPS);
     }
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
         throws ServletException, IOException {
+
+//        req.setCharacterEncoding("UTF-8");                                                                              //это изучить
+//        resp.setContentType("applcation/json; charset=UTF-8");
 
         String path = req.getPathInfo();
 
@@ -58,6 +65,9 @@ public class TopicServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
         throws ServletException, IOException {
+
+//        req.setCharacterEncoding("UTF-8");
+//        resp.setContentType("application/json; charset=UTF-8");
 
         String path = req.getPathInfo();
 

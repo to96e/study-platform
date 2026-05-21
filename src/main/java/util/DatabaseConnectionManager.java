@@ -16,9 +16,10 @@ public class DatabaseConnectionManager {
         private static HikariDataSource createDataSource() {
             HikariConfig config = new HikariConfig();
 
-            config.setJdbcUrl("jdbc:postgresql://localhost:5432/study_platform");
+            config.setJdbcUrl("jdbc:postgresql://localhost:5432/study_platform?characterEncoding=UTF-8");
             config.setUsername("postgres");
             config.setPassword("root");
+            config.setDriverClassName("org.postgresql.Driver");
 
             return new HikariDataSource(config);
         }

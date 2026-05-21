@@ -39,15 +39,15 @@ public class Main {
         StudySessionRepository sessionRepository = new JdbcStudySessionRepository();
         StudyService service = new StudyServiceImpl(repository, sessionRepository);
 
-        try {
-            Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
-            Statement stmt = conn.createStatement();
-            stmt.executeQuery("TRUNCATE TABLE study_sessions, topics RESTART IDENTITY");
-            stmt.close();
-            conn.close();
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
+//        try {
+//            Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
+//            Statement stmt = conn.createStatement();
+//            stmt.executeQuery("TRUNCATE TABLE study_sessions, topics RESTART IDENTITY");
+//            stmt.close();
+//            conn.close();
+//        } catch (SQLException e) {
+//            e.printStackTrace();
+//        }
 
 //        service.createTopic("Title1", "description2");
 //        service.createTopic("Title2", "description2");
