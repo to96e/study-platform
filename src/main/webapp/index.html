@@ -14,7 +14,7 @@
 <h1>Study Platform</h1>
 
 <h2>Добавить новую тему</h2>
-<form action="topics" method="post">
+<form id="topicForm" method="post">
     Title: <input type="text" name="title" required><br>
     Description: <textarea name="description" rows="3" cols="30"></textarea><br>
     <button type="submit">Create Topic</button>
@@ -30,12 +30,13 @@
 </table>
 
 <script>
+    const contextPath = window.location.pathname.split('/')[1];
+
     function loadTopics() {
-        fetch('/topics/api')
+        fetch('/' + contextPath + '/topics/api')
             .then(response => response.json())
             .then(data => {
                 const table = document.getElementById('topicsTable');
-                // очищаем старые строки кроме заголовка
                 while(table.rows.length > 1) table.deleteRow(1);
 
                 data.topics.forEach(topic => {
@@ -47,6 +48,8 @@
                         '<span class="completed">✓ Completed</span>' : 'In progress';
                     row.insertCell(4).innerHTML = !topic.completed ?
                         `<button onclick="completeTopic(${topic.id})">Complete</button>` : '';
+                    row.insertCell(5).innerHTML = topic.id ?
+                        `<button onclick="deleteTopic(${topic.id})">Delete</button>` : '';
                 });
 
                 const percent = data.progress;
@@ -56,14 +59,29 @@
     }
 
     function completeTopic(id) {
-        fetch('/topics/complete', {
+        fetch('/' + contextPath + '/topics/complete', {
             method: 'POST',
             headers: {'Content-Type': 'application/x-www-form-urlencoded'},
             body: 'id=' + id
         }).then(() => loadTopics());
     }
 
-    loadTopics();
+    function deleteTopic(id) {
+        fetch('/' + contextPath + '/topics/api', {
+            method: 'DELETE',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            body: 'id=' + id
+        }).then(() => loadTopics());
+    }
+
+    // Устанавливаем action формы
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('topicForm');
+        if (form) {
+            form.action = '/' + contextPath + '/topics';
+        }
+        loadTopics();
+    });
 </script>
 </body>
 </html>

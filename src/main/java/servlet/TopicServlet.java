@@ -93,6 +93,26 @@ public class TopicServlet extends HttpServlet {
             }
         }
 
-        resp.sendRedirect("/topics");
+        resp.sendRedirect(req.getContextPath() + "/topics");
+    }
+
+    @Override
+    protected void doDelete(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
+
+        String path = req.getPathInfo();
+
+        String idParam = req.getParameter("id");
+        if (idParam != null) {
+            try {
+                service.deleteTopic(Integer.parseInt(idParam));
+            } catch (Exception e) {
+                resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                resp.getWriter().write(e.getMessage());
+                return;
+            }
+        }
+
+        resp.sendRedirect(req.getContextPath() + "/topics");
     }
 }
