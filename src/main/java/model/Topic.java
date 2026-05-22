@@ -1,6 +1,8 @@
 package model;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class Topic {
@@ -9,6 +11,10 @@ public class Topic {
     private String description;
     private boolean completed;
     private LocalDateTime completedAt;
+    private Integer parent_id;
+    private String content;
+    private Integer orderNum;
+    private List<Topic> children;
 
     // Constructors
     public Topic(){};
@@ -37,6 +43,12 @@ public class Topic {
         this.description = description;
     }
 
+//    public Topic() {
+//        this.children = new ArrayList<>();
+//        this.orderNum = 0;
+//        this.completed = false;
+//    }
+
     // Getters
     public Integer getId(){
         return id;
@@ -56,6 +68,22 @@ public class Topic {
 
     public LocalDateTime getCompletedAt(){
         return completedAt;
+    }
+
+    public String getContent() {
+        return content;
+    }
+
+    public Integer getOrderNum() {
+        return orderNum;
+    }
+
+    public List<Topic> getChildren() {
+        return children;
+    }
+
+    public Integer getParent_id() {
+        return parent_id;
     }
 
 
@@ -78,6 +106,22 @@ public class Topic {
 
     public void setCompletedAt(LocalDateTime completedAt) {
         this.completedAt = completedAt;
+    }
+
+    public void setContent(String content) {
+        this.content = content;
+    }
+
+    public void setOrderNum(Integer orderNum) {
+        this.orderNum = orderNum;
+    }
+
+    public void setChildren(List<Topic> children) {
+        this.children = children;
+    }
+
+    public void setParent_id(Integer parent_id) {
+        this.parent_id = parent_id;
     }
 
     // Another methods

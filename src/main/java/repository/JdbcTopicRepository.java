@@ -18,6 +18,10 @@ public class JdbcTopicRepository implements TopicRepository{
         topic.setTitle(rs.getString("title"));
         topic.setDescription(rs.getString("description"));
         topic.setCompleted(rs.getBoolean("completed"));
+        topic.setContent(rs.getString("content"));
+        topic.setParent_id(rs.getInt("parent_id"));
+        topic.setOrderNum(rs.getInt("order_num"));
+        //topic.setChildren();
 
         Timestamp completedAt = rs.getTimestamp("completed_at");
         topic.setCompletedAt(completedAt != null ? completedAt.toLocalDateTime() : null);
@@ -27,7 +31,7 @@ public class JdbcTopicRepository implements TopicRepository{
 
     @Override
     public List<Topic> findAll() {
-        String sql = "SELECT id, title, description, completed, completed_at FROM topics ORDER BY id";
+        String sql = "SELECT id, title, description, completed, completed_at, content, parent_id, order_num FROM topics ORDER BY id";
 
         try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)){
@@ -48,7 +52,7 @@ public class JdbcTopicRepository implements TopicRepository{
 
     @Override
     public Optional<Topic> findById(Integer id) {
-        String sql = "SELECT id, title, description, completed, completed_at FROM topics WHERE id = ?";
+        String sql = "SELECT id, title, description, completed, completed_at, content, parent_id, order_num FROM topics WHERE id = ?";
 
         try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -69,7 +73,7 @@ public class JdbcTopicRepository implements TopicRepository{
 
     @Override
     public Optional<Topic> findByTitle(String title) {
-        String sql = "SELECT id, title, description, completed, completed_at FROM topics WHERE title = ?";
+        String sql = "SELECT id, title, description, completed, completed_at, content, parent_id, order_num FROM topics WHERE title = ?";
 
         try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -99,7 +103,7 @@ public class JdbcTopicRepository implements TopicRepository{
     }
 
     private Topic insert(Topic topic){
-        String sql = "INSERT INTO topics (title, description, completed, completed_at) VALUES (?, ?, ?, ?)";
+        String sql = "INSERT INTO topics (title, description, completed, completed_at, content, parent_id, order_num) VALUES (?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -109,6 +113,9 @@ public class JdbcTopicRepository implements TopicRepository{
             stmt.setBoolean(3, topic.isCompleted());
             stmt.setTimestamp(4, topic.getCompletedAt() != null ? Timestamp.valueOf(topic.getCompletedAt())
                     : null);
+            stmt.setString(5, topic.getContent());
+            stmt.setInt(6, topic.getParent_id());
+            stmt.setInt(7, topic.getOrderNum());
             stmt.executeUpdate();
 
             try (ResultSet generatedKeys = stmt.getGeneratedKeys()){
@@ -123,7 +130,7 @@ public class JdbcTopicRepository implements TopicRepository{
     }
 
     private Topic update(Topic topic){
-        String sql = "UPDATE topics SET title = ?, description = ?, completed = ?, completed_at = ? WHERE id = ?";
+        String sql = "UPDATE topics SET title = ?, description = ?, completed = ?, completed_at = ?, content = ? WHERE id = ?";
 
         try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -134,6 +141,7 @@ public class JdbcTopicRepository implements TopicRepository{
             stmt.setTimestamp(4, topic.getCompletedAt() != null ? Timestamp.valueOf(topic.getCompletedAt())
                     : null);
             stmt.setInt(5, topic.getId());
+            stmt.setString(6, topic.getContent());
 
             stmt.executeUpdate();
             return topic;

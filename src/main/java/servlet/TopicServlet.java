@@ -102,14 +102,16 @@ public class TopicServlet extends HttpServlet {
 
         String path = req.getPathInfo();
 
-        String idParam = req.getParameter("id");
-        if (idParam != null) {
-            try {
-                service.deleteTopic(Integer.parseInt(idParam));
-            } catch (Exception e) {
-                resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-                resp.getWriter().write(e.getMessage());
-                return;
+        if ("/delete".equals(path)) {
+            String idParam = req.getParameter("id");
+            if (idParam != null) {
+                try {
+                    service.deleteTopic(Integer.parseInt(idParam));
+                } catch (Exception e) {
+                    resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                    resp.getWriter().write(e.getMessage());
+                    return;
+                }
             }
         }
 

@@ -67,7 +67,7 @@
     }
 
     function deleteTopic(id) {
-        fetch('/' + contextPath + '/topics/api', {
+        fetch('/' + contextPath + '/topics/delete', {
             method: 'DELETE',
             headers: {'Content-Type': 'application/x-www-form-urlencoded'},
             body: 'id=' + id
