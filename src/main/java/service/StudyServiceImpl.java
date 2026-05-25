@@ -31,6 +31,15 @@ public class StudyServiceImpl implements StudyService{
     }
 
     @Override
+    public Topic createTopic(String title, String description, Integer parentId, Integer orderNum){
+        Topic topic = new Topic(title, description);
+        topic.setParentId(parentId);
+        topic.setOrderNum(orderNum);
+        repository.save(topic);
+        return topic;
+    }
+
+    @Override
     public List<Topic> getAllTopics(){
         return new ArrayList<>(repository.findAll());
     }

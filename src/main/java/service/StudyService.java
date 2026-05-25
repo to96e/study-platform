@@ -8,6 +8,7 @@ import java.util.Optional;
 
 public interface StudyService {
     Topic createTopic(String title, String description);
+    Topic createTopic(String title, String description, Integer parentId, Integer orderNum);
     List<Topic> getAllTopics();
     List<Topic> getTopicTree();
     List<Topic> getChildren(Integer parentId);

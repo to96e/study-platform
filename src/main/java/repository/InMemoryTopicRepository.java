@@ -5,6 +5,7 @@ import model.Topic;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
+@Deprecated
 public class InMemoryTopicRepository implements TopicRepository {
     private final Map<Integer, Topic> storage = new HashMap<>();
     private final AtomicInteger idGenerator = new AtomicInteger(1);
@@ -13,6 +14,11 @@ public class InMemoryTopicRepository implements TopicRepository {
     public List<Topic> findAll() {
         return new ArrayList<>(storage.values());
     }
+
+    @Override
+    public List<Topic> findChildren(Integer parentId){throw new UnsupportedOperationException("Use JdbcTopicRepository instead");};
+    @Override
+    public List<Topic> findAllOrderedForTree(){throw new UnsupportedOperationException("Use JdbcTopicRepository instead");};
 
     @Override
     public Optional<Topic> findByTitle(String title){

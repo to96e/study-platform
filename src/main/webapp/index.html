@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Карта знаний</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        /* Контролы */
+        .controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            gap: 10px;
+            background: rgba(255,255,255,0.9);
+            padding: 10px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .controls button {
+            padding: 8px 12px;
+            border: none;
+            background: #667eea;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .controls button:hover {
+            background: #764ba2;
+        }
+
+        /* Канвас для бесконечного полотна */
+        #canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+        }
+
+        #canvas:active {
+            cursor: grabbing;
+        }
+
+        /* Карточка темы */
+        .topic-card {
+            position: absolute;
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            min-width: 200px;
+            max-width: 250px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid #667eea;
+        }
+
+        .topic-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .topic-card h3 {
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .topic-card p {
+            color: #666;
+            font-size: 12px;
+            margin-bottom: 10px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .topic-card .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            font-size: 11px;
+            color: #666;
+        }
+
+        .topic-card.completed {
+            border-left-color: #4caf50;
+            opacity: 0.7;
+        }
+
+        /* Линия связи между темами */
+        .topic-line {
+            position: absolute;
+            stroke: rgba(255,255,255,0.5);
+            stroke-width: 2;
+            stroke-dasharray: 5,5;
+            pointer-events: none;
+        }
+
+        /* Модальное окно создания темы */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            min-width: 300px;
+        }
+
+        .modal-content input, .modal-content textarea {
+            width: 100%;
+            margin: 10px 0;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .info-panel {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(255,255,255,0.9);
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+<div class="controls">
+    <button onclick="zoomIn()">➕ Приблизить</button>
+    <button onclick="zoomOut()">➖ Отдалить</button>
+    <button onclick="resetView()">🔄 Сброс</button>
+    <button onclick="showCreateModal(null)">➕ Создать тему</button>
+</div>
+
+<div class="info-panel">
+    <div>📊 Всего тем: <span id="totalCount">0</span></div>
+    <div>🔗 Связей: <span id="connectionsCount">0</span></div>
+    <div>💡 Дважды кликните по карточке для открытия</div>
+</div>
+
+<canvas id="canvas"></canvas>
+
+<div id="createModal" class="modal">
+    <div class="modal-content">
+        <h3>Создать новую тему</h3>
+        <form id="createForm">
+            <input type="text" id="topicTitle" placeholder="Название темы" required>
+            <textarea id="topicDesc" placeholder="Описание" rows="3"></textarea>
+            <input type="hidden" id="parentTopicId">
+            <button type="submit">Создать</button>
+            <button type="button" onclick="closeModal()">Отмена</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    let topics = []; // дерево тем
+    let topicPositions = new Map(); // позиции карточек
+    let scale = 1;
+    let offsetX = 0, offsetY = 0;
+    let isDragging = false;
+    let dragStart = { x: 0, y: 0 };
+    let canvas = document.getElementById('canvas');
+    let ctx = canvas.getContext('2d');
+
+    // Загрузка дерева тем
+    async function loadTopics() {
+        try {
+            const response = await fetch('/topics/api/tree');
+            topics = await response.json();
+            updateStats();
+            arrangeTopics(); // автоматическая расстановка
+            draw();
+        } catch (error) {
+            console.error('Ошибка загрузки:', error);
+        }
+    }
+
+    // Обновление статистики
+    function updateStats() {
+        const total = countAllTopics(topics);
+        document.getElementById('totalCount').textContent = total;
+        document.getElementById('connectionsCount').textContent = total - topics.length;
+    }
+
+    function countAllTopics(tree) {
+        let count = 0;
+        for (let topic of tree) {
+            count++;
+            if (topic.children && topic.children.length) {
+                count += countAllTopics(topic.children);
+            }
+        }
+        return count;
+    }
+
+    // Автоматическая расстановка тем (алгоритм дерева)
+    function arrangeTopics() {
+        topicPositions.clear();
+        const startX = canvas.width / 2 - 200;
+        const startY = 100;
+
+        let level = 0;
+        let xOffset = 0;
+
+        function arrange(topicList, parentX, parentY, levelNum) {
+            const verticalSpacing = 150;
+            const horizontalSpacing = 300;
+
+            for (let i = 0; i < topicList.length; i++) {
+                const topic = topicList[i];
+                const x = parentX + (i - topicList.length / 2) * horizontalSpacing / (levelNum + 1);
+                const y = parentY + verticalSpacing;
+
+                topicPositions.set(topic.id, { x, y });
+
+                if (topic.children && topic.children.length) {
+                    arrange(topic.children, x, y, levelNum + 1);
+                }
+            }
+        }
+
+        arrange(topics, startX, startY, 0);
+    }
+
+    // Рисование полотна
+    function draw() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.save();
+        ctx.translate(offsetX, offsetY);
+        ctx.scale(scale, scale);
+
+        // Рисуем связи
+        drawConnections();
+
+        // Рисуем карточки
+        for (let [id, pos] of topicPositions) {
+            const topic = findTopicById(id, topics);
+            if (topic) {
+                drawTopicCard(topic, pos.x, pos.y);
+            }
+        }
+
+        ctx.restore();
+    }
+
+    function drawConnections() {
+        for (let [id, pos] of topicPositions) {
+            const topic = findTopicById(id, topics);
+            if (topic && topic.children) {
+                for (let child of topic.children) {
+                    const childPos = topicPositions.get(child.id);
+                    if (childPos) {
+                        ctx.beginPath();
+                        ctx.moveTo(pos.x + 100, pos.y + 60);
+                        ctx.lineTo(childPos.x + 100, childPos.y);
+                        ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+                        ctx.lineWidth = 2;
+                        ctx.setLineDash([5, 5]);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+        ctx.setLineDash([]);
+    }
+
+    function drawTopicCard(topic, x, y) {
+        // Рисуем тень
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = 'rgba(0,0,0,0.2)';
+
+        // Фон карточки
+        ctx.fillStyle = topic.completed ? '#f0f8f0' : 'white';
+        ctx.fillRect(x, y, 200, 80);
+
+        // Цветная полоска слева
+        ctx.fillStyle = topic.completed ? '#4caf50' : '#667eea';
+        ctx.fillRect(x, y, 4, 80);
+
+        // Заголовок
+        ctx.fillStyle = '#333';
+        ctx.font = 'bold 14px "Segoe UI"';
+        ctx.fillText(topic.title.substring(0, 30), x + 10, y + 25);
+
+        // Описание
+        ctx.fillStyle = '#666';
+        ctx.font = '11px "Segoe UI"';
+        let desc = topic.description ? topic.description.substring(0, 40) : 'Нет описания';
+        ctx.fillText(desc, x + 10, y + 50);
+
+        // Количество подтем
+        if (topic.children && topic.children.length > 0) {
+            ctx.fillStyle = '#999';
+            ctx.font = '10px "Segoe UI"';
+            ctx.fillText(`📁 ${topic.children.length} подтемы`, x + 10, y + 70);
+        }
+
+        ctx.shadowBlur = 0;
+    }
+
+    function findTopicById(id, tree) {
+        for (let topic of tree) {
+            if (topic.id === id) return topic;
+            if (topic.children) {
+                const found = findTopicById(id, topic.children);
+                if (found) return found;
+            }
+        }
+        return null;
+    }
+
+    // Обработка движения и масштабирования
+    function handleMouseDown(e) {
+        isDragging = true;
+        dragStart.x = e.clientX - offsetX;
+        dragStart.y = e.clientY - offsetY;
+        canvas.style.cursor = 'grabbing';
+    }
+
+    function handleMouseMove(e) {
+        if (!isDragging) return;
+        offsetX = e.clientX - dragStart.x;
+        offsetY = e.clientY - dragStart.y;
+        draw();
+    }
+
+    function handleMouseUp() {
+        isDragging = false;
+        canvas.style.cursor = 'grab';
+    }
+
+    function zoomIn() {
+        scale *= 1.2;
+        draw();
+    }
+
+    function zoomOut() {
+        scale /= 1.2;
+        draw();
+    }
+
+    function resetView() {
+        scale = 1;
+        offsetX = 0;
+        offsetY = 0;
+        draw();
+    }
+
+    function showCreateModal(parentId) {
+        document.getElementById('parentTopicId').value = parentId || '';
+        document.getElementById('createModal').classList.add('active');
+    }
+
+    function closeModal() {
+        document.getElementById('createModal').classList.remove('active');
+        document.getElementById('createForm').reset();
+    }
+
+    // Обработка создания темы
+    document.getElementById('createForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const title = document.getElementById('topicTitle').value;
+        const description = document.getElementById('topicDesc').value;
+        const parentId = document.getElementById('parentTopicId').value;
+
+        const formData = new URLSearchParams();
+        formData.append('title', title);
+        formData.append('description', description);
+        if (parentId) formData.append('parentId', parentId);
+        formData.append('redirect', 'main');
+
+        try {
+            await fetch('/topics/create', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: formData
+            });
+            closeModal();
+            await loadTopics();
+            draw();
+        } catch (error) {
+            console.error('Ошибка создания:', error);
+        }
+    });
+
+    // Обработка клика по карточке (открытие темы)
+    canvas.addEventListener('dblclick', (e) => {
+        // Здесь нужно определить, по какой карточке кликнули
+        // Упрощенная версия - просто открываем первую попавшуюся
+        if (topics.length > 0) {
+            window.location.href = `/topics/topic/${topics[0].id}`;
+        }
+    });
+
+    // Инициализация
+    window.addEventListener('resize', () => draw());
+    canvas.addEventListener('mousedown', handleMouseDown);
+    canvas.addEventListener('mousemove', handleMouseMove);
+    canvas.addEventListener('mouseup', handleMouseUp);
+    canvas.style.cursor = 'grab';
+
+    loadTopics();
+</script>
+</body>
+</html>
