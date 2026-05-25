@@ -19,9 +19,14 @@ public class JdbcTopicRepository implements TopicRepository{
         topic.setDescription(rs.getString("description"));
         topic.setCompleted(rs.getBoolean("completed"));
         topic.setContent(rs.getString("content"));
-        topic.setParent_id(rs.getInt("parent_id"));
         topic.setOrderNum(rs.getInt("order_num"));
-        //topic.setChildren();
+
+        int parentId = rs.getInt("parent_id");
+        if (rs.wasNull()){
+            topic.setParentId(null);
+        } else {
+            topic.setParentId(parentId);
+        }
 
         Timestamp completedAt = rs.getTimestamp("completed_at");
         topic.setCompletedAt(completedAt != null ? completedAt.toLocalDateTime() : null);
@@ -94,6 +99,50 @@ public class JdbcTopicRepository implements TopicRepository{
     }
 
     @Override
+    public List<Topic> findChildren(Integer parentId){
+        String sql = "SELECT id, title, description, completed, completed_at, content, parent_id, order_num " +
+                "FROM topics WHERE parent_id = ? ORDER BY order_num, id";  // Исправлено
+
+        try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)){
+
+            stmt.setInt(1, parentId);
+            List<Topic> topics = new ArrayList<>();
+
+            try (ResultSet rs = stmt.executeQuery()){
+                while (rs.next()) {
+                    topics.add(mapRow(rs));
+                }
+                return topics;
+            }
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Failed to find children for parent: " + parentId, e);
+        }
+    }
+
+    public List<Topic> findAllOrderedForTree() {
+        String sql = "SELECT id, title, description, completed, completed_at, content, parent_id, order_num " +
+                "FROM topics ORDER BY COALESCE(parent_id, 0), order_num, id";
+
+        try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)){
+
+            List<Topic> topics = new ArrayList<>();
+
+            try (ResultSet rs = stmt.executeQuery()){
+                while (rs.next()) {
+                    topics.add(mapRow(rs));
+                }
+                return topics;
+            }
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Failed to find all topics for tree", e);
+        }
+    }
+
+    @Override
     public Topic save(Topic topic) {
         if (topic.getId() == null){
             return insert(topic);
@@ -114,7 +163,7 @@ public class JdbcTopicRepository implements TopicRepository{
             stmt.setTimestamp(4, topic.getCompletedAt() != null ? Timestamp.valueOf(topic.getCompletedAt())
                     : null);
             stmt.setString(5, topic.getContent());
-            stmt.setInt(6, topic.getParent_id());
+            stmt.setInt(6, topic.getParentId());
             stmt.setInt(7, topic.getOrderNum());
             stmt.executeUpdate();
 
@@ -130,7 +179,7 @@ public class JdbcTopicRepository implements TopicRepository{
     }
 
     private Topic update(Topic topic){
-        String sql = "UPDATE topics SET title = ?, description = ?, completed = ?, completed_at = ?, content = ? WHERE id = ?";
+        String sql = "UPDATE topics SET title = ?, description = ?, completed = ?, completed_at = ?, content = ?, parent_id = ?, order_num = ? WHERE id = ?";
 
         try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -140,8 +189,9 @@ public class JdbcTopicRepository implements TopicRepository{
             stmt.setBoolean(3, topic.isCompleted());
             stmt.setTimestamp(4, topic.getCompletedAt() != null ? Timestamp.valueOf(topic.getCompletedAt())
                     : null);
-            stmt.setInt(5, topic.getId());
-            stmt.setString(6, topic.getContent());
+            stmt.setString(5, topic.getContent());
+            stmt.setObject(6, topic.getParentId());
+            stmt.setInt(7, topic.getOrderNum());
 
             stmt.executeUpdate();
             return topic;

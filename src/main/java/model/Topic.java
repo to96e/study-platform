@@ -11,7 +11,7 @@ public class Topic {
     private String description;
     private boolean completed;
     private LocalDateTime completedAt;
-    private Integer parent_id;
+    private Integer parentId;
     private String content;
     private Integer orderNum;
     private List<Topic> children;
@@ -82,8 +82,8 @@ public class Topic {
         return children;
     }
 
-    public Integer getParent_id() {
-        return parent_id;
+    public Integer getParentId() {
+        return parentId;
     }
 
 
@@ -120,8 +120,8 @@ public class Topic {
         this.children = children;
     }
 
-    public void setParent_id(Integer parent_id) {
-        this.parent_id = parent_id;
+    public void setParentId(Integer parentId) {
+        this.parentId = parentId;
     }
 
     // Another methods

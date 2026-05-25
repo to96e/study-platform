@@ -10,6 +10,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 public interface TopicRepository {
     List<Topic> findAll();
+    List<Topic> findChildren(Integer parentId);
+    List<Topic> findAllOrderedForTree();
     Optional<Topic> findByTitle(String title);
     Optional<Topic> findById(Integer id);
     Topic save(Topic topic);

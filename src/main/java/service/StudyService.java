@@ -9,8 +9,10 @@ import java.util.Optional;
 public interface StudyService {
     Topic createTopic(String title, String description);
     List<Topic> getAllTopics();
+    List<Topic> getTopicTree();
+    List<Topic> getChildren(Integer parentId);
     Optional<Topic> getByTitle(String title);
-    Optional<Topic> getdById(Integer id);
+    Optional<Topic> getById(Integer id);
     void deleteTopic(Integer id);
 
     Topic completeTopic(Integer id);

@@ -47,7 +47,7 @@ public class TopicServlet extends HttpServlet {
         String path = req.getPathInfo();
 
         if ("/api".equals(path)) {
-            resp.setContentType("application/json");
+            resp.setContentType("application/json; charset=UTF-8");
 
             List<Topic> topics = service.getAllTopics();
             double progress = service.getProgressPercentage();
@@ -57,8 +57,47 @@ public class TopicServlet extends HttpServlet {
             response.put("progress", progress);
 
             mapper.writeValue(resp.getWriter(), response);
+        } else if ("/api/tree".equals(path)) {
+            resp.setContentType("application/json; charset=UTF-8");
+
+            List<Topic> tree = service.getTopicTree();
+            mapper.writeValue(resp.getWriter(), tree);
+        } else if (path != null && path.matches("api/\\d+")) {
+            resp.setContentType("application/json; charset=UTF-8");
+
+            String strId = path.substring(5);
+            Integer intId = Integer.parseInt(strId);
+
+            service.getById(intId).ifPresentOrElse(
+                    topic -> {
+                        List<Topic> children = service.getChildren(intId);
+                        topic.setChildren(children);
+                        try {
+                            mapper.writeValue(resp.getWriter(), topic);
+                        } catch (IOException e) {
+                            throw new RuntimeException(e);
+                        }
+                    },
+                    () -> {
+                        try {
+                            resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
+                            resp.getWriter().write("{\"Error\":\"Topic not found\"}");
+                        } catch (IOException e) {
+                            throw new RuntimeException(e);
+                        }
+                    }
+            );
+
         } else {
-            req.getRequestDispatcher("index.html").forward(req, resp);
+            String forwardPage = "/index.html";
+            if ("/content".equals(path)){
+                forwardPage = "/content.html";
+            } else if (path != null && path.matches("/topic/\\d+")) {
+                forwardPage = "topic-page.html";
+                req.setAttribute("topicId", path.substring(7));
+            }
+
+            req.getRequestDispatcher(forwardPage).forward(req, resp);
         }
     }
 
@@ -66,9 +105,7 @@ public class TopicServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
         throws ServletException, IOException {
 
-//        req.setCharacterEncoding("UTF-8");
-//        resp.setContentType("application/json; charset=UTF-8");
-
+        req.setCharacterEncoding("UTF-8");
         String path = req.getPathInfo();
 
         if ("/complete".equals(path)) {

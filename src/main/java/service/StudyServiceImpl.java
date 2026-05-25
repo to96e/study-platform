@@ -9,9 +9,7 @@ import repository.TopicRepository;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class StudyServiceImpl implements StudyService{
@@ -38,12 +36,49 @@ public class StudyServiceImpl implements StudyService{
     }
 
     @Override
+    public List<Topic> getTopicTree() {
+        List<Topic> allTopics = repository.findAllOrderedForTree();
+        return buildTree(allTopics);
+    }
+
+    private List<Topic> buildTree (List<Topic> flatList) {
+        Map<Integer, Topic> topicMap = new HashMap<>();
+        List<Topic> rootTopics = new ArrayList<Topic>();
+
+        for (Topic topic : flatList) {
+            topicMap.put(topic.getId(), topic);
+            topic.setChildren(new ArrayList<>());
+        }
+
+        for (Topic topic : flatList) {
+            Integer parentId = topic.getParentId();
+
+            if (parentId == null){
+                rootTopics.add(topic);
+            } else {
+                Topic parent = topicMap.get(parentId);
+                if (parent != null) {
+                    parent.getChildren().add(topic);
+                } else {
+                    rootTopics.add(topic);
+                }
+            }
+        }
+        return rootTopics;
+    }
+
+    @Override
+    public List<Topic> getChildren(Integer parentId){
+        return repository.findChildren(parentId);
+    }
+
+    @Override
     public Optional<Topic> getByTitle(String title){
         return repository.findByTitle(title);
     }
 
     @Override
-    public Optional<Topic> getdById(Integer id){
+    public Optional<Topic> getById(Integer id){
         return repository.findById(id);
     }
 
