@@ -120,7 +120,7 @@ public class TopicServlet extends HttpServlet {
                 }
             }
             resp.sendRedirect(req.getContextPath() + "/topics");
-        } else if ("/create".equals(path)){
+        } else if ("topics/create".equals(path)){
             String title = req.getParameter("title");
             String description = req.getParameter("description");
             String parentIdParam = req.getParameter("parentId");
@@ -137,7 +137,7 @@ public class TopicServlet extends HttpServlet {
                     orderNum = Integer.parseInt(orderNumParam);
                 }
 
-                service.createTopic(title, description, parentId, orderNum);
+                service.createTopic(title, description, parentId);
             }
 
             String redirectTo = req.getParameter("redirect");

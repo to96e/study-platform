@@ -164,7 +164,10 @@ public class JdbcTopicRepository implements TopicRepository{
                     : null);
             stmt.setString(5, topic.getContent());
             stmt.setInt(6, topic.getParentId());
-            stmt.setInt(7, topic.getOrderNum());
+
+            Integer orderNum = topic.getOrderNum();
+            stmt.setInt(7, orderNum != null ? orderNum : 0);
+
             stmt.executeUpdate();
 
             try (ResultSet generatedKeys = stmt.getGeneratedKeys()){
