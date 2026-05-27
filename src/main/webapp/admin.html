@@ -17,7 +17,6 @@
             margin: 0 auto;
         }
 
-        /* Форма создания */
         .form-panel {
             background: white;
             padding: 20px;
@@ -28,6 +27,17 @@
 
         .form-group {
             margin-bottom: 15px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+            margin-bottom: 0;
         }
 
         label {
@@ -64,17 +74,11 @@
             background: #764ba2;
         }
 
-        /* Дерево тем */
         .tree-panel {
             background: white;
             padding: 20px;
             border-radius: 10px;
             box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
-
-        .tree-node {
-            margin-left: 20px;
-            padding: 5px 0;
         }
 
         .tree-item {
@@ -137,21 +141,26 @@
             font-size: 14px;
         }
 
-        h2 {
+        h1, h2 {
             color: #333;
-            margin-top: 0;
         }
 
-        hr {
-            margin: 20px 0;
-            border: none;
-            border-top: 2px solid #eee;
+        small {
+            color: #666;
+            display: block;
+            margin-top: 5px;
         }
     </style>
 </head>
 <body>
 <div class="container">
     <h1>📚 Управление базой знаний</h1>
+
+    <!-- Кнопки навигации -->
+    <div style="margin-bottom: 20px; display: flex; gap: 10px;">
+        <button onclick="location.href='/study-platform/topics'">🗺️ Карта знаний</button>
+        <button onclick="location.href='/study-platform/topics/content'">📖 База знаний</button>
+    </div>
 
     <div class="form-panel">
         <h2>➕ Создать новую тему</h2>
@@ -166,11 +175,19 @@
                 <textarea id="description"></textarea>
             </div>
 
-            <div class="form-group">
-                <label>Родительская тема (оставьте пустым для корневой)</label>
-                <select id="parentId">
-                    <option value="">-- Корневая тема --</option>
-                </select>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Родительская тема</label>
+                    <select id="parentId">
+                        <option value="">-- Корневая тема --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Порядковый номер</label>
+                    <input type="number" id="orderNum" placeholder="Авто">
+                    <small>Оставьте пустым для авто</small>
+                </div>
             </div>
 
             <div class="form-group">
@@ -192,14 +209,13 @@
 </div>
 
 <script>
-    const contextPath = '/study-platform';
+    const contextPath = window.location.pathname.split('/')[1];
     let allTopics = [];
-    let topicsMap = new Map();
 
     // Загрузка дерева тем
     async function loadTree() {
         try {
-            const response = await fetch(`${contextPath}/topics/api/tree`);
+            const response = await fetch(`/${contextPath}/topics/api/tree`);
             if (!response.ok) throw new Error('Ошибка загрузки');
             allTopics = await response.json();
             buildSelect();
@@ -211,14 +227,13 @@
         }
     }
 
-    // Построение дерева в HTML
+    // Отрисовка дерева
     function renderTree() {
         const container = document.getElementById('treeContainer');
         if (!allTopics.length) {
             container.innerHTML = '<p>Нет тем. Создайте первую тему!</p>';
             return;
         }
-
         container.innerHTML = renderTopicList(allTopics);
     }
 
@@ -229,20 +244,21 @@
 
         for (let topic of topics) {
             html += `
-                    <li>
-                        <div class="tree-item" onclick="selectTopic(${topic.id})">
-                            <span class="topic-title">
-                                ${level > 0 ? '└─ ' : '📁 '}${escapeHtml(topic.title)}
-                                ${topic.children && topic.children.length ? ` (${topic.children.length})` : ''}
-                            </span>
-                            <div class="topic-actions">
-                                <button class="btn-edit" onclick="event.stopPropagation(); editTopic(${topic.id})">✏️</button>
-                                <button class="btn-delete" onclick="event.stopPropagation(); deleteTopic(${topic.id})">🗑️</button>
-                            </div>
+                <li>
+                    <div class="tree-item" onclick="selectTopic(${topic.id}, event)">
+                        <span class="topic-title">
+                            ${level > 0 ? '└─ ' : '📁 '}${escapeHtml(topic.title)}
+                            ${topic.children && topic.children.length ? ` (${topic.children.length})` : ''}
+                        </span>
+                        <div class="topic-actions">
+                            <button class="btn-edit" onclick="event.stopPropagation(); editTopic(${topic.id})">✏️</button>
+                            <button class="btn-delete" onclick="event.stopPropagation(); deleteTopic(${topic.id})">🗑️</button>
+                            <button class="btn-open" onclick="event.stopPropagation(); openTopic(${topic.id})">🔗</button>
                         </div>
-                        ${topic.children && topic.children.length ? renderTopicList(topic.children, level + 1) : ''}
-                    </li>
-                `;
+                    </div>
+                    ${topic.children && topic.children.length ? renderTopicList(topic.children, level + 1) : ''}
+                </li>
+            `;
         }
 
         html += '</ul>';
@@ -262,25 +278,22 @@
                 }
             }
         }
-
         addTopicsToSelect(allTopics);
     }
 
-    // Выбор темы
-    function selectTopic(id) {
-        // Подсветка выбранной темы
+    // Выбор темы (для редактирования)
+    function selectTopic(id, event) {
         document.querySelectorAll('.tree-item').forEach(el => {
             el.classList.remove('selected');
         });
         event.currentTarget.classList.add('selected');
-
         loadTopicData(id);
     }
 
-    // Загрузка данных темы для редактирования
+    // Загрузка данных темы для редактирования. API
     async function loadTopicData(id) {
         try {
-            const response = await fetch(`${contextPath}/topics/api/${id}`);
+            const response = await fetch(`/${contextPath}/topics/api/${id}`);
             if (!response.ok) throw new Error('Ошибка загрузки');
             const topic = await response.json();
 
@@ -288,11 +301,18 @@
             document.getElementById('description').value = topic.description || '';
             document.getElementById('content').value = topic.content || '';
             document.getElementById('parentId').value = topic.parentId || '';
+            document.getElementById('orderNum').value = topic.orderNum || '';
 
             document.getElementById('info').innerHTML = `✏️ Редактируем: ${topic.title}`;
         } catch (error) {
-            console.error('Ошибка:', error);
+            console.error('Ошибка загрузки темы:', error);
+            document.getElementById('info').innerHTML = `❌ Ошибка загрузки темы ID=${id}`;
         }
+    }
+
+    // Открытие темы в новой странице
+    function openTopic(id) {
+        window.open(`/${contextPath}/topics/topic/${id}`, '_blank');
     }
 
     // Создание/обновление темы
@@ -303,33 +323,39 @@
         const description = document.getElementById('description').value;
         const content = document.getElementById('content').value;
         const parentId = document.getElementById('parentId').value;
+        const orderNum = document.getElementById('orderNum').value;
 
         const formData = new URLSearchParams();
         formData.append('title', title);
         formData.append('description', description);
         formData.append('content', content);
         if (parentId) formData.append('parentId', parentId);
+        if (orderNum && orderNum !== '') formData.append('orderNum', orderNum);
 
         try {
-            const response = await fetch(`${contextPath}/topics/create`, {
+            const response = await fetch(`/${contextPath}/topics/create`, {
                 method: 'POST',
                 headers: {'Content-Type': 'application/x-www-form-urlencoded'},
                 body: formData
             });
 
             if (response.ok) {
-                // Очищаем форму (кроме родителя)
                 document.getElementById('title').value = '';
                 document.getElementById('description').value = '';
                 document.getElementById('content').value = '';
+                document.getElementById('parentId').value = '';
+                document.getElementById('orderNum').value = '';
 
-                // Перезагружаем дерево
                 await loadTree();
 
                 document.getElementById('info').innerHTML = '✅ Тема успешно создана!';
                 setTimeout(() => {
                     document.getElementById('info').innerHTML = '💡 Кликните по теме для редактирования';
                 }, 3000);
+            } else {
+                const error = await response.text();
+                console.error('Server error:', error);
+                document.getElementById('info').innerHTML = '❌ Ошибка создания темы';
             }
         } catch (error) {
             console.error('Ошибка создания:', error);
@@ -342,16 +368,27 @@
         if (!confirm('Удалить тему? Все подтемы тоже будут удалены!')) return;
 
         try {
-            const response = await fetch(`${contextPath}/topics/delete?id=${id}`, {
+            const response = await fetch(`/${contextPath}/topics/delete?id=${id}`, {
                 method: 'DELETE'
             });
 
             if (response.ok) {
                 await loadTree();
+                // Очищаем форму, если удалили редактируемую тему
+                if (document.getElementById('title').value) {
+                    document.getElementById('title').value = '';
+                    document.getElementById('description').value = '';
+                    document.getElementById('content').value = '';
+                    document.getElementById('parentId').value = '';
+                    document.getElementById('orderNum').value = '';
+                }
                 document.getElementById('info').innerHTML = '✅ Тема удалена';
+            } else {
+                document.getElementById('info').innerHTML = '❌ Ошибка удаления';
             }
         } catch (error) {
             console.error('Ошибка удаления:', error);
+            document.getElementById('info').innerHTML = '❌ Ошибка удаления';
         }
     }
 

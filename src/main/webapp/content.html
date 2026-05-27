@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>База знаний</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .tree-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .tree-item {
+            padding: 8px 10px;
+            margin: 5px 0;
+            background: #f8f9fa;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .tree-item:hover {
+            background: #e9ecef;
+        }
+        .topic-title {
+            font-weight: 500;
+        }
+        .topic-actions button {
+            padding: 3px 8px;
+            font-size: 12px;
+        }
+        .btn-open {
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .root-topics {
+            list-style: none;
+            padding-left: 0;
+        }
+        h1, h2 {
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>📖 База знаний</h1>
+
+    <!-- Кнопки навигации -->
+    <div style="margin-bottom: 20px; display: flex; gap: 10px;">
+        <button onclick="location.href='/study-platform/topics'">🗺️ Карта знаний</button>
+        <button onclick="location.href='/study-platform/topics/content'">📚 Управление базой знаний</button>
+    </div>
+
+    <div class="tree-panel">
+        <h2>🌲 Дерево тем</h2>
+        <div id="treeContainer"></div>
+    </div>
+</div>
+
+<script>
+    const contextPath = window.location.pathname.split('/')[1];
+    let allTopics = [];
+
+    // Загрузка дерева тем
+    async function loadTree() {
+        try {
+            const response = await fetch(`/${contextPath}/topics/api/tree`);
+            if (!response.ok) throw new Error('Ошибка загрузки');
+            allTopics = await response.json();
+            renderTree();
+        } catch (error) {
+            console.error('Ошибка:', error);
+            const container = document.getElementById('treeContainer');
+            if (container) {
+                container.innerHTML = '<div style="color:red;">Ошибка загрузки. Убедитесь, что сервер запущен.</div>';
+            }
+        }
+    }
+
+    // Отрисовка дерева
+    function renderTree() {
+        const container = document.getElementById('treeContainer');
+        if (!container) return;
+
+        if (!allTopics.length) {
+            container.innerHTML = '<p>Нет тем. Создайте первую тему!</p>';
+            return;
+        }
+        container.innerHTML = renderTopicList(allTopics);
+    }
+
+    function renderTopicList(topics, level = 0) {
+        if (!topics || !topics.length) return '';
+
+        let html = '<ul class="root-topics" style="list-style:none;padding-left:' + (level * 20) + 'px;">';
+
+        for (let topic of topics) {
+            html += `
+                <li>
+                    <div class="tree-item">
+                        <span class="topic-title">
+                            ${level > 0 ? '└─ ' : '📁 '}${escapeHtml(topic.title)}
+                            ${topic.children && topic.children.length ? ` (${topic.children.length})` : ''}
+                        </span>
+                        <div class="topic-actions">
+                            <button class="btn-open" onclick="openTopic(${topic.id})">🔗</button>
+                        </div>
+                    </div>
+                    ${topic.children && topic.children.length ? renderTopicList(topic.children, level + 1) : ''}
+                </li>
+            `;
+        }
+
+        html += '</ul>';
+        return html;
+    }
+
+    // Открытие темы в новой странице
+    function openTopic(id) {
+        window.open(`/${contextPath}/topics/topic/${id}`, '_blank');
+    }
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // Инициализация
+    loadTree();
+</script>
+</body>
+</html>

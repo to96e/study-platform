@@ -39,33 +39,35 @@ public class TopicServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
-        throws ServletException, IOException {
+            throws ServletException, IOException {
 
-        req.setCharacterEncoding("UTF-8");                                                                              //это изучить
+        req.setCharacterEncoding("UTF-8");
         String path = req.getPathInfo();
 
+        // 1. API: получить все темы с прогрессом
         if ("/api".equals(path)) {
             resp.setContentType("application/json; charset=UTF-8");
-
             List<Topic> topics = service.getAllTopics();
             double progress = service.getProgressPercentage();
-
             Map<String, Object> response = new HashMap<>();
             response.put("topics", topics);
             response.put("progress", progress);
-
             mapper.writeValue(resp.getWriter(), response);
+            return;
         }
-        else if ("/api/tree".equals(path)) {
-            resp.setContentType("application/json; charset=UTF-8");
 
+        // 2. API: получить дерево тем
+        if ("/api/tree".equals(path)) {
+            resp.setContentType("application/json; charset=UTF-8");
             List<Topic> tree = service.getTopicTree();
             mapper.writeValue(resp.getWriter(), tree);
+            return;
         }
-        else if (path != null && path.matches("api/\\d+")) {
-            resp.setContentType("application/json; charset=UTF-8");
 
-            String strId = path.substring(5);
+        // 3. API: получить конкретную тему по ID (для JSON)
+        if (path != null && path.matches("/api/\\d+")) {
+            resp.setContentType("application/json; charset=UTF-8");
+            String strId = path.substring(5);  // отрезаем "/api/"
             Integer intId = Integer.parseInt(strId);
 
             service.getById(intId).ifPresentOrElse(
@@ -87,23 +89,33 @@ public class TopicServlet extends HttpServlet {
                         }
                     }
             );
-
-        } else {
-            String forwardPage = "/index.html";
-            if ("/content".equals(path)){
-                forwardPage = "/content.html";
-            } else if (path != null && path.matches("/topic/\\d+")) {
-                forwardPage = "topic-page.html";
-                req.setAttribute("topicId", path.substring(7));
-            }
-
-            req.getRequestDispatcher(forwardPage).forward(req, resp);
+            return;
         }
+
+        // 4. HTML: страница конкретной темы
+        if (path != null && path.matches("/topic/\\d+")) {
+            String forwardPage = "/topic-page.html";
+            req.setAttribute("topicId", path.substring(7));  // отрезаем "/topic/"
+            req.getRequestDispatcher(forwardPage).forward(req, resp);
+            return;
+        }
+
+        // 5. HTML: страница содержания
+        if ("/content".equals(path)) {
+            req.getRequestDispatcher("/content.html").forward(req, resp);
+            return;
+        }
+
+        // 6. По умолчанию: главная страница
+        req.getRequestDispatcher("/index.html").forward(req, resp);
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
         throws ServletException, IOException {
+
+        System.out.println("=== doPost CALLED! ===");
+        System.out.println("Path: " + req.getPathInfo());
 
         req.setCharacterEncoding("UTF-8");
         String path = req.getPathInfo();
@@ -120,11 +132,13 @@ public class TopicServlet extends HttpServlet {
                 }
             }
             resp.sendRedirect(req.getContextPath() + "/topics");
-        } else if ("topics/create".equals(path)){
+        } else if ("/create".equals(path)){
+            System.out.println("=== CREATE TOPIC ===");
             String title = req.getParameter("title");
             String description = req.getParameter("description");
             String parentIdParam = req.getParameter("parentId");
             String orderNumParam = req.getParameter("orderNum");
+            String content = req.getParameter("content");
 
             if (title != null && !title.trim().isEmpty()) {
                 Integer parentId = null;
@@ -135,10 +149,15 @@ public class TopicServlet extends HttpServlet {
                 }
                 if (orderNumParam != null && !orderNumParam.isEmpty()){
                     orderNum = Integer.parseInt(orderNumParam);
+                } else {
+                    orderNum = 0;
                 }
 
-                service.createTopic(title, description, parentId);
+                service.createTopic(title, description, parentId, orderNum, content);
             }
+
+            resp.setContentType("application/json");  // Возвращаем JSON
+            resp.getWriter().write("{\"success\": true}");
 
             String redirectTo = req.getParameter("redirect");
             if ("content".equals(redirectTo)) {
@@ -198,14 +217,17 @@ public class TopicServlet extends HttpServlet {
             if (idParam != null) {
                 try {
                     service.deleteTopic(Integer.parseInt(idParam));
+                    resp.setStatus(HttpServletResponse.SC_OK);
+                    resp.getWriter().write("{\"success\": true}");
                 } catch (Exception e) {
                     resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
                     resp.getWriter().write(e.getMessage());
-                    return;
                 }
+
+                return;
             }
         }
 
-        resp.sendRedirect(req.getContextPath() + "/topics");
+        resp.setStatus(HttpServletResponse.SC_OK);
     }
 }

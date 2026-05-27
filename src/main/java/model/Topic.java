@@ -43,6 +43,20 @@ public class Topic {
         this.description = description;
     }
 
+    public Topic(String title, String description, Integer parentId, Integer orderNum, String content){
+        if (title == null || title.trim().isEmpty()){
+            throw new IllegalArgumentException("Title cannot be empty");
+        }
+        if (description == null || description.trim().isEmpty()) {
+            throw new IllegalArgumentException("Description cannot be empty");
+        }
+        this.title = title;
+        this.description = description;
+        this.parentId = parentId;
+        this.orderNum = orderNum;
+        this.content = content;
+    }
+
 //    public Topic() {
 //        this.children = new ArrayList<>();
 //        this.orderNum = 0;

@@ -145,13 +145,21 @@ public class JdbcTopicRepository implements TopicRepository{
     @Override
     public Topic save(Topic topic) {
         if (topic.getId() == null){
+            System.out.println("Calling INSERT");
             return insert(topic);
         } else {
+            System.out.println("Calling UPDATE");
             return update(topic);
         }
     }
 
     private Topic insert(Topic topic){
+
+        System.out.println("=== INSERT ===");
+        System.out.println("Title: " + topic.getTitle());
+        System.out.println("ParentId: " + topic.getParentId());
+        System.out.println("OrderNum: " + topic.getOrderNum());
+
         String sql = "INSERT INTO topics (title, description, completed, completed_at, content, parent_id, order_num) VALUES (?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
@@ -163,10 +171,20 @@ public class JdbcTopicRepository implements TopicRepository{
             stmt.setTimestamp(4, topic.getCompletedAt() != null ? Timestamp.valueOf(topic.getCompletedAt())
                     : null);
             stmt.setString(5, topic.getContent());
-            stmt.setInt(6, topic.getParentId());
+
+            Integer parentId = topic.getParentId();
+            if (parentId != null) {
+                stmt.setInt(6, parentId);
+            } else {
+                stmt.setNull(6, Types.INTEGER);
+            }
 
             Integer orderNum = topic.getOrderNum();
-            stmt.setInt(7, orderNum != null ? orderNum : 0);
+            if (orderNum != null) {
+                stmt.setInt(7, orderNum);
+            } else {
+                stmt.setNull(7, Types.INTEGER);
+            }
 
             stmt.executeUpdate();
 
@@ -193,8 +211,20 @@ public class JdbcTopicRepository implements TopicRepository{
             stmt.setTimestamp(4, topic.getCompletedAt() != null ? Timestamp.valueOf(topic.getCompletedAt())
                     : null);
             stmt.setString(5, topic.getContent());
-            stmt.setObject(6, topic.getParentId());
-            stmt.setInt(7, topic.getOrderNum());
+
+            Integer parentId = topic.getParentId();
+            if (parentId != null) {
+                stmt.setInt(6, parentId);
+            } else {
+                stmt.setNull(6, Types.INTEGER);
+            }
+
+            Integer orderNum = topic.getOrderNum();
+            if (orderNum != null) {
+                stmt.setInt(7, orderNum);
+            } else {
+                stmt.setNull(7, Types.INTEGER);
+            }
 
             stmt.executeUpdate();
             return topic;
@@ -216,7 +246,4 @@ public class JdbcTopicRepository implements TopicRepository{
             throw new DatabaseException("Failed to delete topic with id: " + id, e);
         }
     }
-
-
-
 }

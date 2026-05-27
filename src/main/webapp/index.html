@@ -169,7 +169,7 @@
     <button onclick="zoomIn()">➕ Приблизить</button>
     <button onclick="zoomOut()">➖ Отдалить</button>
     <button onclick="resetView()">🔄 Сброс</button>
-    <button onclick="showCreateModal(null)">➕ Создать тему</button>
+    <button onclick="location.href='/study-platform/topics/content'">📖 База знаний</button>
 </div>
 
 <div class="info-panel">
@@ -194,6 +194,7 @@
 </div>
 
 <script>
+    const contextPath = window.location.pathname.split('/')[1];
     let topics = []; // дерево тем
     let topicPositions = new Map(); // позиции карточек
     let scale = 1;
@@ -206,7 +207,7 @@
     // Загрузка дерева тем
     async function loadTopics() {
         try {
-            const response = await fetch('api/tree');
+            const response = await fetch(`/${contextPath}/topics/api/tree`);
             topics = await response.json();
             updateStats();
             arrangeTopics(); // автоматическая расстановка
@@ -390,9 +391,8 @@
         draw();
     }
 
-    function showCreateModal(parentId) {
-        document.getElementById('parentTopicId').value = parentId || '';
-        document.getElementById('createModal').classList.add('active');
+    function openContent() {
+        window.open(`/${contextPath}/topics/topic/${id}`, '_blank');
     }
 
     function closeModal() {
