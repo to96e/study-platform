@@ -3,6 +3,7 @@ package servlet;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import exception.TopicNotFoundException;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -165,6 +166,47 @@ public class TopicServlet extends HttpServlet {
             } else {
                 resp.sendRedirect(req.getContextPath() + "/topics");
             }
+        } else if ("/update".equals(path)) {
+            String idParam = req.getParameter("id");
+            if (idParam == null || idParam.trim().isEmpty()) {
+                resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                resp.getWriter().write("{\"error\": \"Missing id\"}");
+                return;
+            }
+
+            int id = Integer.parseInt(idParam);
+            String title = req.getParameter("title");
+            String description = req.getParameter("description");
+            String content = req.getParameter("content");
+            String parentIdParam = req.getParameter("parentId");
+            String orderNumParam = req.getParameter("orderNum");
+
+            // Находим существующую тему
+            Topic topic = service.getById(id)
+                    .orElseThrow(() -> new TopicNotFoundException(id));
+
+            // Обновляем поля
+            if (title != null && !title.trim().isEmpty()) {
+                topic.setTitle(title);
+            }
+            if (description != null) {
+                topic.setDescription(description);
+            }
+            if (content != null) {
+                topic.setContent(content);
+            }
+            if (parentIdParam != null && !parentIdParam.isEmpty()) {
+                topic.setParentId(Integer.parseInt(parentIdParam));
+            }
+            if (orderNumParam != null && !orderNumParam.isEmpty()) {
+                topic.setOrderNum(Integer.parseInt(orderNumParam));
+            }
+
+            // Сохраняем (теперь у topic есть id, поэтому репозиторий вызовет UPDATE)
+            service.updateTopic(topic);  // или просто repository.save(topic)
+
+            resp.setContentType("application/json");
+            resp.getWriter().write("{\"success\": true}");
         }
         // POST /topics (создание темы)
         else if ("/".equals(path) || path == null) {

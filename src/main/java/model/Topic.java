@@ -1,9 +1,7 @@
 package model;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
 
 public class Topic {
     private Integer id;
@@ -36,9 +34,9 @@ public class Topic {
         if (title == null || title.trim().isEmpty()){
             throw new IllegalArgumentException("Title cannot be empty");
         }
-        if (description == null || description.trim().isEmpty()) {
-            throw new IllegalArgumentException("Description cannot be empty");
-        }
+//        if (description == null || description.trim().isEmpty()) {
+//            throw new IllegalArgumentException("Description cannot be empty");
+//        }
         this.title = title;
         this.description = description;
     }
@@ -47,9 +45,9 @@ public class Topic {
         if (title == null || title.trim().isEmpty()){
             throw new IllegalArgumentException("Title cannot be empty");
         }
-        if (description == null || description.trim().isEmpty()) {
-            throw new IllegalArgumentException("Description cannot be empty");
-        }
+//        if (description == null || description.trim().isEmpty()) {
+//            throw new IllegalArgumentException("Description cannot be empty");
+//        }
         this.title = title;
         this.description = description;
         this.parentId = parentId;
@@ -152,6 +150,9 @@ public class Topic {
                 "description= " + description + "; " +
                 "completed= " + completed + "; " +
                 "completedAt= " + completedAt + "; " +
+                "parentId= " + parentId + "; " +
+                "orderNum= " + orderNum + "; " +
+                "content= " + content + "; " +
                 "}";
     }
 

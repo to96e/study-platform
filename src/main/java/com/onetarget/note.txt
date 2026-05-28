@@ -1,3 +1,0 @@
-Вывод сообщения Description cannot be empty
-Мб вынести js и css
-content.html

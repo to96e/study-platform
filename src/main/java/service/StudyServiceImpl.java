@@ -38,6 +38,14 @@ public class StudyServiceImpl implements StudyService{
     }
 
     @Override
+    public Topic updateTopic(Topic topic){
+        if (topic.getId() == null) {
+            throw new IllegalArgumentException("Cannot update topic without id");
+        }
+        return repository.save(topic);
+    }
+
+    @Override
     public List<Topic> getAllTopics(){
         return new ArrayList<>(repository.findAll());
     }
