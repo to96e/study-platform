@@ -117,6 +117,7 @@ public class TopicServlet extends HttpServlet {
 
         System.out.println("=== doPost CALLED! ===");
         System.out.println("Path: " + req.getPathInfo());
+        System.out.println("Test regex: " + "/topic/17/update".matches("/topic/\\d+/update"));
 
         req.setCharacterEncoding("UTF-8");
         String path = req.getPathInfo();
@@ -166,7 +167,8 @@ public class TopicServlet extends HttpServlet {
             } else {
                 resp.sendRedirect(req.getContextPath() + "/topics");
             }
-        } else if ("/update".equals(path)) {
+        } else if (path.matches("/topic/\\d+/update")) {
+            System.out.println("Update");
             String idParam = req.getParameter("id");
             if (idParam == null || idParam.trim().isEmpty()) {
                 resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);

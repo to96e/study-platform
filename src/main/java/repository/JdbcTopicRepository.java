@@ -226,6 +226,8 @@ public class JdbcTopicRepository implements TopicRepository{
                 stmt.setNull(7, Types.INTEGER);
             }
 
+            stmt.setInt(8, topic.getId());
+
             stmt.executeUpdate();
             return topic;
 

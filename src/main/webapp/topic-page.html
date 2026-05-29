@@ -453,7 +453,10 @@
         const newDescription = document.getElementById('editDescription').value;
         const newContent = document.getElementById('editContent').value;
 
+        const topicId = getTopicId();
+
         const formData = new URLSearchParams();
+        formData.append('id', topicId);
         formData.append('title', newTitle);
         formData.append('description', newDescription);
         formData.append('content', newContent);
@@ -461,10 +464,10 @@
         formData.append('orderNum', currentTopic.orderNum || '0');
 
         try {
-            const response = await fetch(`${contextPath}/topics/topic/\\d+/update`, {
+            const response = await fetch(`${contextPath}/topics/topic/${topicId}/update`, {
                 method: 'POST',
                 headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-                    body: formData
+                body: formData
                 });
 
             if (response.ok) {

@@ -42,6 +42,7 @@ public class StudyServiceImpl implements StudyService{
         if (topic.getId() == null) {
             throw new IllegalArgumentException("Cannot update topic without id");
         }
+        System.out.println("Service upd");
         return repository.save(topic);
     }
 
