@@ -1,6 +1,17 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+    <!-- EasyMDE (Markdown редактор) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.js"></script>
+
+    <!-- Highlight.js (подсветка кода) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+    <!-- Markdown парсер -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Тема - База знаний</title>
@@ -17,7 +28,6 @@
             color: #333;
         }
 
-        /* Навигация */
         .navbar {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
@@ -45,7 +55,6 @@
             background: rgba(255,255,255,0.3);
         }
 
-        /* Хлебные крошки */
         .breadcrumb {
             padding: 15px 20px;
             background: white;
@@ -63,14 +72,12 @@
             color: #999;
         }
 
-        /* Основной контент */
         .container {
             max-width: 1000px;
             margin: 0 auto;
             padding: 20px;
         }
 
-        /* Карточка темы */
         .topic-card {
             background: white;
             border-radius: 12px;
@@ -120,6 +127,7 @@
             padding: 2px 5px;
             border-radius: 4px;
             font-family: monospace;
+            font-size: 0.9em;
         }
 
         .topic-content pre {
@@ -131,7 +139,12 @@
             margin: 15px 0;
         }
 
-        /* Список подтем */
+        .topic-content pre code {
+            background: transparent;
+            padding: 0;
+            color: inherit;
+        }
+
         .subtopics {
             background: white;
             border-radius: 12px;
@@ -177,11 +190,11 @@
             font-size: 11px;
         }
 
-        /* Кнопки действий */
         .actions {
             display: flex;
             gap: 10px;
             margin-top: 20px;
+            flex-wrap: wrap;
         }
 
         .btn {
@@ -220,19 +233,17 @@
             background: #c82333;
         }
 
-        /* Режим редактирования */
-        .edit-mode .topic-title,
-        .edit-mode .topic-description,
-        .edit-mode .topic-content {
-            display: none;
-        }
-
         .edit-form {
-            display: none;
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
         }
 
-        .edit-mode .edit-form {
-            display: block;
+        .edit-form h3 {
+            margin-bottom: 20px;
+            color: #667eea;
         }
 
         .edit-form input,
@@ -251,14 +262,12 @@
             font-family: monospace;
         }
 
-        /* Загрузка */
         .loading {
             text-align: center;
             padding: 50px;
             color: #999;
         }
 
-        /* Сообщение об ошибке */
         .error {
             background: #f8d7da;
             color: #721c24;
@@ -266,6 +275,29 @@
             border-radius: 8px;
             margin: 20px;
             text-align: center;
+        }
+
+        /* Стили для таблиц */
+        .topic-content table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 15px 0;
+        }
+
+        .topic-content th,
+        .topic-content td {
+            border: 1px solid #ddd;
+            padding: 8px 12px;
+            text-align: left;
+        }
+
+        .topic-content th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+
+        .topic-content tr:nth-child(even) {
+            background-color: #f9f9f9;
         }
     </style>
 </head>
@@ -292,6 +324,30 @@
     const contextPath = '/study-platform';
     let currentTopic = null;
     let isEditMode = false;
+    let easyMDE = null;
+    let markedInstance = null;
+
+    // Инициализация marked с настройками
+    function initMarked() {
+        if (typeof marked !== 'undefined') {
+            // Настройки marked
+            marked.setOptions({
+                highlight: function(code, language) {
+                    if (language && hljs.getLanguage(language)) {
+                        try {
+                            return hljs.highlight(code, { language: language }).value;
+                        } catch (e) {
+                            return code;
+                        }
+                    }
+                    return code;
+                },
+                breaks: true,
+                gfm: true
+            });
+            markedInstance = marked;
+        }
+    }
 
     // Получаем ID темы из URL
     function getTopicId() {
@@ -328,6 +384,25 @@
         }
     }
 
+    // Рендер Markdown в HTML
+    function renderMarkdown(markdownText) {
+        if (!markdownText) return '<em>Содержание пока не добавлено...</em>';
+
+        try {
+            if (markedInstance) {
+                // Используем parse для асинхронной работы, но для простоты используем synchronous
+                const html = markedInstance.parse(markdownText);
+                return html;
+            } else {
+                // Fallback если marked не загрузился
+                return `<pre>${escapeHtml(markdownText)}</pre>`;
+            }
+        } catch (error) {
+            console.error('Ошибка парсинга Markdown:', error);
+            return `<pre>${escapeHtml(markdownText)}</pre>`;
+        }
+    }
+
     // Отображение темы
     function renderTopic() {
         const container = document.getElementById('topicContent');
@@ -337,40 +412,46 @@
             return;
         }
 
-        const isCompleted = currentTopic.completed ? '✅ Пройдено' : '📖 В процессе';
+        // Обрабатываем контент
+        const renderedContent = renderMarkdown(currentTopic.content || '');
 
         container.innerHTML = `
-                <div class="topic-card" id="topicCard">
-                    <div class="topic-title">${escapeHtml(currentTopic.title)}</div>
-                    <div class="topic-description">${escapeHtml(currentTopic.description || 'Нет описания')}</div>
-                    <div class="topic-content">
-                        ${currentTopic.content || '<em>Содержание пока не добавлено...</em>'}
-                    </div>
-                    <div class="actions">
-                        <button class="btn btn-primary" onclick="toggleEditMode()">✏️ Редактировать</button>
-                        <button class="btn ${currentTopic.completed ? 'btn-secondary' : 'btn-primary'}" onclick="toggleComplete()">
-                            ${currentTopic.completed ? '🔄 Отметить как непройденное' : '✅ Отметить как пройденное'}
-                        </button>
-                        <button class="btn btn-danger" onclick="deleteTopic()">🗑️ Удалить</button>
-                    </div>
+            <div class="topic-card" id="topicCard">
+                <div class="topic-title">${escapeHtml(currentTopic.title)}</div>
+                <div class="topic-description">${escapeHtml(currentTopic.description || 'Нет описания')}</div>
+                <div class="topic-content" id="topicContentBody">
+                    ${renderedContent}
                 </div>
+                <div class="actions">
+                    <button class="btn btn-primary" onclick="toggleEditMode()">✏️ Редактировать</button>
+                    <button class="btn ${currentTopic.completed ? 'btn-secondary' : 'btn-primary'}" onclick="toggleComplete()">
+                        ${currentTopic.completed ? '🔄 Отметить как непройденное' : '✅ Отметить как пройденное'}
+                    </button>
+                    <button class="btn btn-danger" onclick="deleteTopic()">🗑️ Удалить</button>
+                </div>
+            </div>
+            <div class="edit-form" id="editForm" style="display: none;">
+                <h3>Редактирование темы</h3>
+                <input type="text" id="editTitle" value="${escapeHtml(currentTopic.title)}" placeholder="Название">
+                <textarea id="editDescription" placeholder="Описание">${escapeHtml(currentTopic.description || '')}</textarea>
+                <textarea id="editContent">${escapeHtml(currentTopic.content || '')}</textarea>
+                <div class="actions">
+                    <button class="btn btn-primary" onclick="saveTopic()">💾 Сохранить</button>
+                    <button class="btn btn-secondary" onclick="toggleEditMode()">❌ Отмена</button>
+                </div>
+            </div>
+            <div class="subtopics" id="subtopicsBlock">
+                <h3>📁 Подтемы (${currentTopic.children ? currentTopic.children.length : 0})</h3>
+                ${renderSubtopics(currentTopic.children || [])}
+            </div>
+        `;
 
-                <div class="edit-form" id="editForm">
-                    <h3>Редактирование темы</h3>
-                    <input type="text" id="editTitle" value="${escapeHtml(currentTopic.title)}" placeholder="Название">
-                    <textarea id="editDescription" placeholder="Описание">${escapeHtml(currentTopic.description || '')}</textarea>
-                    <textarea id="editContent" placeholder="Содержание (HTML)">${escapeHtml(currentTopic.content || '')}</textarea>
-                    <div class="actions">
-                        <button class="btn btn-primary" onclick="saveTopic()">💾 Сохранить</button>
-                        <button class="btn btn-secondary" onclick="toggleEditMode()">❌ Отмена</button>
-                    </div>
-                </div>
-
-                <div class="subtopics" id="subtopicsBlock">
-                    <h3>📁 Подтемы (${currentTopic.children ? currentTopic.children.length : 0})</h3>
-                    ${renderSubtopics(currentTopic.children || [])}
-                </div>
-            `;
+        // Подсветка кода после рендера
+        if (typeof hljs !== 'undefined') {
+            document.querySelectorAll('#topicContentBody pre code').forEach((block) => {
+                hljs.highlightElement(block);
+            });
+        }
     }
 
     // Отображение списка подтем
@@ -382,11 +463,11 @@
         let html = '<ul class="subtopic-list">';
         for (let child of children) {
             html += `
-                    <li class="subtopic-item" onclick="location.href='/study-platform/topics/topic/${child.id}'">
-                        <span class="subtopic-title">📄 ${escapeHtml(child.title)}</span>
-                        <span class="subtopic-badge">${child.children ? child.children.length + ' подтем' : 'нет подтем'}</span>
-                    </li>
-                `;
+                <li class="subtopic-item" onclick="location.href='/study-platform/topics/topic/${child.id}'">
+                    <span class="subtopic-title">📄 ${escapeHtml(child.title)}</span>
+                    <span class="subtopic-badge">${child.children ? child.children.length + ' подтем' : 'нет подтем'}</span>
+                </li>
+            `;
         }
         html += '</ul>';
         return html;
@@ -414,12 +495,15 @@
         const ancestors = [];
         let current = topic;
 
-        while (current && current.parentId) {
+        // Собираем родителей
+        const parents = [];
+        let temp = current;
+        while (temp && temp.parentId) {
+            parents.unshift(temp.parentId);
             try {
-                const response = await fetch(`${contextPath}/topics/api/${current.parentId}`);
+                const response = await fetch(`${contextPath}/topics/api/${temp.parentId}`);
                 if (response.ok) {
-                    current = await response.json();
-                    ancestors.unshift(current);
+                    temp = await response.json();
                 } else {
                     break;
                 }
@@ -428,6 +512,7 @@
             }
         }
 
+        // Добавляем текущую тему в конец
         ancestors.push(topic);
         return ancestors;
     }
@@ -439,11 +524,31 @@
         const form = document.getElementById('editForm');
 
         if (isEditMode) {
-            card.style.display = 'none';
-            form.style.display = 'block';
+            if (card) card.style.display = 'none';
+            if (form) form.style.display = 'block';
+
+            // Если редактор ещё не создан — создаём
+            if (!easyMDE) {
+                const textarea = document.getElementById('editContent');
+                if (textarea) {
+                    easyMDE = new EasyMDE({
+                        element: textarea,
+                        placeholder: 'Введите текст с использованием Markdown...',
+                        spellChecker: false,
+                        toolbar: [
+                            'bold', 'italic', 'heading', '|',
+                            'code', 'quote', 'unordered-list', 'ordered-list', '|',
+                            'link', 'table', '|',
+                            'preview', 'side-by-side', 'fullscreen', '|',
+                            'guide'
+                        ]
+                    });
+                }
+            }
         } else {
-            card.style.display = 'block';
-            form.style.display = 'none';
+            if (card) card.style.display = 'block';
+            if (form) form.style.display = 'none';
+            // Не удаляем редактор, чтобы сохранить состояние при отмене
         }
     }
 
@@ -451,7 +556,14 @@
     async function saveTopic() {
         const newTitle = document.getElementById('editTitle').value;
         const newDescription = document.getElementById('editDescription').value;
-        const newContent = document.getElementById('editContent').value;
+
+        // Берём Markdown из редактора
+        let newContent = '';
+        if (easyMDE) {
+            newContent = easyMDE.value();
+        } else {
+            newContent = document.getElementById('editContent').value;
+        }
 
         const topicId = getTopicId();
 
@@ -468,73 +580,87 @@
                 method: 'POST',
                 headers: {'Content-Type': 'application/x-www-form-urlencoded'},
                 body: formData
-                });
+            });
 
             if (response.ok) {
                 toggleEditMode();
                 await loadTopic();
             } else {
-                alert('Ошибка при сохранении');
+                const errorText = await response.text();
+                alert('Ошибка при сохранении: ' + errorText);
             }
         } catch (error) {
-                console.error('Ошибка:', error);
-                alert('Ошибка при сохранении');
-            }
+            console.error('Ошибка:', error);
+            alert('Ошибка при сохранении');
         }
+    }
 
-        // Переключение статуса завершения
-        async function toggleComplete() {
-            try {
-                const response = await fetch(`${contextPath}/topics/complete`, {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-                    body: `id=${currentTopic.id}`
-                });
+    // Переключение статуса завершения
+    async function toggleComplete() {
+        try {
+            const response = await fetch(`${contextPath}/topics/complete`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: `id=${currentTopic.id}`
+            });
 
-                if (response.ok) {
-                    await loadTopic();
-                }
-            } catch (error) {
-                console.error('Ошибка:', error);
+            if (response.ok) {
+                await loadTopic();
+            } else {
+                alert('Ошибка при изменении статуса');
             }
+        } catch (error) {
+            console.error('Ошибка:', error);
+            alert('Ошибка при изменении статуса');
         }
+    }
 
-        // Удаление темы
-        async function deleteTopic() {
-            if (!confirm('Удалить тему? Все подтемы тоже будут удалены!')) return;
+    // Удаление темы
+    async function deleteTopic() {
+        if (!confirm('Удалить тему? Все подтемы тоже будут удалены!')) return;
 
-            try {
-                const response = await fetch(`${contextPath}/topics/delete?id=${currentTopic.id}`, {
-                    method: 'DELETE'
-                });
+        try {
+            const response = await fetch(`${contextPath}/topics/delete?id=${currentTopic.id}`, {
+                method: 'DELETE'
+            });
 
-                if (response.ok) {
-                    // Возвращаемся к родителю или на главную
-                    if (currentTopic.parentId) {
-                        location.href = `/study-platform/topics/topic/${currentTopic.parentId}`;
-                    } else {
-                        location.href = `/study-platform/admin.html`;
-                    }
+            if (response.ok) {
+                // Возвращаемся к родителю или на главную
+                if (currentTopic.parentId) {
+                    location.href = `/study-platform/topics/topic/${currentTopic.parentId}`;
+                } else {
+                    location.href = `/study-platform/admin.html`;
                 }
-            } catch (error) {
-                console.error('Ошибка:', error);
+            } else {
                 alert('Ошибка при удалении');
             }
+        } catch (error) {
+            console.error('Ошибка:', error);
+            alert('Ошибка при удалении');
         }
+    }
 
-        function escapeHtml(text) {
-            if (!text) return '';
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
+    // Экранирование HTML
+    function escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // Показать ошибку
+    function showError(message) {
+        const container = document.getElementById('topicContent');
+        if (container) {
+            container.innerHTML = `<div class="error">❌ ${message}</div>`;
         }
+    }
 
-        function showError(message) {
-            document.getElementById('topicContent').innerHTML = `<div class="error">❌ ${message}</div>`;
-        }
-
-        // Инициализация
+    // Инициализация при загрузке страницы
+    document.addEventListener('DOMContentLoaded', () => {
+        initMarked();
         loadTopic();
+    });
 </script>
 </body>
 </html>

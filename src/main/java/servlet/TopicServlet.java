@@ -68,13 +68,13 @@ public class TopicServlet extends HttpServlet {
         // 3. API: получить конкретную тему по ID (для JSON)
         if (path != null && path.matches("/api/\\d+")) {
             resp.setContentType("application/json; charset=UTF-8");
-            String strId = path.substring(5);  // отрезаем "/api/"
+            String strId = path.substring(5);                                              // отрезаем "/api/"
             Integer intId = Integer.parseInt(strId);
 
             service.getById(intId).ifPresentOrElse(
                     topic -> {
                         List<Topic> children = service.getChildren(intId);
-                        topic.setChildren(children);
+                        topic.setChildren(children);                                           // как будто что то не то
                         try {
                             mapper.writeValue(resp.getWriter(), topic);
                         } catch (IOException e) {
