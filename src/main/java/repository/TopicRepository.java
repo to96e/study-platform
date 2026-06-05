@@ -14,6 +14,7 @@ public interface TopicRepository {
     List<Topic> findAllOrderedForTree();
     Optional<Topic> findByTitle(String title);
     Optional<Topic> findById(Integer id);
+    List<Topic> search(String query);
     Topic save(Topic topic);
     void deleteById(Integer id);
 }

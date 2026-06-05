@@ -99,6 +99,14 @@ public class StudyServiceImpl implements StudyService{
     }
 
     @Override
+    public List<Topic> searchTopics(String query) {
+        if (query == null || query.trim().isEmpty()) {
+            return List.of();
+        }
+        return repository.search(query);
+    }
+
+    @Override
     public void deleteTopic(Integer id){
         repository.deleteById(id);
     }

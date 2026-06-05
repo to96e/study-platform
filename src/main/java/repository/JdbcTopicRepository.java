@@ -143,6 +143,37 @@ public class JdbcTopicRepository implements TopicRepository{
     }
 
     @Override
+    public List<Topic> search(String query) {
+        // Экранируем символы %, _ и \ для LIKE
+        String escaped = query.replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_");
+        String pattern = "%" + escaped + "%";
+
+        String sql = "SELECT id, title, description, completed, completed_at, content, parent_id, order_num " +
+                "FROM topics " +
+                "WHERE title ILIKE ? OR description ILIKE ? OR content ILIKE ? " +
+                "ORDER BY title";
+
+        try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, pattern);
+            stmt.setString(2, pattern);
+            stmt.setString(3, pattern);
+
+            ResultSet rs = stmt.executeQuery();
+            List<Topic> topics = new ArrayList<>();
+            while (rs.next()) {
+                topics.add(mapRow(rs));
+            }
+            return topics;
+        } catch (SQLException e) {
+            throw new DatabaseException("Search failed for query: " + query, e);
+        }
+    }
+
+    @Override
     public Topic save(Topic topic) {
         if (topic.getId() == null){
             System.out.println("Calling INSERT");

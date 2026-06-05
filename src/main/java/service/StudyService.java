@@ -15,6 +15,7 @@ public interface StudyService {
     List<Topic> getChildren(Integer parentId);
     Optional<Topic> getByTitle(String title);
     Optional<Topic> getById(Integer id);
+    List<Topic> searchTopics(String query);
     void deleteTopic(Integer id);
 
     Topic completeTopic(Integer id);
