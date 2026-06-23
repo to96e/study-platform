@@ -44,6 +44,26 @@ public class TopicServlet extends HttpServlet {
 
         req.setCharacterEncoding("UTF-8");
         String path = req.getPathInfo();
+        System.out.println(">>> doGet: pathInfo = '" + path + "'"); // добавить лог
+
+        if ("/api/search".equals(path)) {
+            System.out.println(">>> SEARCH BLOCK ENTERED, path=" + path);
+            String q = req.getParameter("q");
+            resp.setContentType("application/json; charset=UTF-8");
+            if (q == null || q.trim().isEmpty()) {
+                mapper.writeValue(resp.getWriter(), List.of());
+                return;
+            }
+            List<Topic> results = service.searchTopics(q.trim());
+            mapper.writeValue(resp.getWriter(), results);
+
+            return;
+        }
+
+        if ("/search".equals(path)) {
+            req.getRequestDispatcher("/search.html").forward(req, resp);
+            return;
+        }
 
         // 1. API: получить все темы с прогрессом
         if ("/api".equals(path)) {

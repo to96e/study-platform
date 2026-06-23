@@ -3,7 +3,6 @@ package service;
 import exception.TopicNotFoundException;
 import model.StudySession;
 import model.Topic;
-import repository.InMemoryTopicRepository;
 import repository.StudySessionRepository;
 import repository.TopicRepository;
 

@@ -39,6 +39,8 @@ public class Main {
         StudySessionRepository sessionRepository = new JdbcStudySessionRepository();
         StudyService service = new StudyServiceImpl(repository, sessionRepository);
 
+        System.out.println(service.searchTopics("LinkedList"));
+
 //        try {
 //            Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
 //            Statement stmt = conn.createStatement();

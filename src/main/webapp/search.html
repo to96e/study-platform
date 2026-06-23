@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Результаты поиска</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; }
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .result-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .result-item a {
+            font-size: 20px;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .result-item p {
+            margin-top: 8px;
+            color: #666;
+        }
+        .badge {
+            background: #e9ecef;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="navbar">
+    <h1>📚 База знаний</h1>
+    <div>
+        <!-- форма больше не отправляется стандартно, onsubmit отменяет перезагрузку -->
+        <form id="searchForm" style="display: inline-block; margin-right: 15px;">
+            <input type="text" name="q" id="searchInput" placeholder="Поиск..." style="padding: 5px 10px; border-radius: 4px; border: none;">
+            <button type="submit" style="padding: 5px 10px; border-radius: 4px; border: none; background: white; color: #667eea;">🔍</button>
+        </form>
+        <a href="/study-platform/admin.html">📝 Управление</a>
+        <a href="/study-platform/topics">🗺️ Карта</a>
+    </div>
+</div>
+<div class="container" id="resultsContainer">
+    <h2>Результаты поиска: <span id="querySpan"></span></h2>
+    <div id="resultsList">Введите запрос для поиска</div>
+</div>
+<script>
+    const contextPath = '/study-platform';
+    const searchForm = document.getElementById('searchForm');
+    const searchInput = document.getElementById('searchInput');
+    const querySpan = document.getElementById('querySpan');
+    const resultsList = document.getElementById('resultsList');
+
+    // Функция загрузки результатов через API
+    async function performSearch(query) {
+        if (!query || !query.trim()) {
+            resultsList.innerHTML = '<p>Введите запрос для поиска</p>';
+            querySpan.innerText = '';
+            return;
+        }
+
+        resultsList.innerHTML = '<p>Загрузка...</p>';
+        querySpan.innerText = query;
+
+        try {
+            // Используем правильный API-эндпоинт
+            const response = await fetch(`${contextPath}/topics/api/search?q=${encodeURIComponent(query)}`);
+            if (!response.ok) throw new Error('Ошибка сервера');
+            const topics = await response.json();
+
+            if (topics.length === 0) {
+                resultsList.innerHTML = '<p>Ничего не найдено</p>';
+            } else {
+                let html = '';
+                for (let topic of topics) {
+                    html += `
+                        <div class="result-item">
+                            <a href="${contextPath}/topics/topic/${topic.id}">${escapeHtml(topic.title)}</a>
+                            <span class="badge">${topic.completed ? '✓ Пройдено' : '📖 В процессе'}</span>
+                            <p>${escapeHtml(topic.description || '')}</p>
+                        </div>
+                    `;
+                }
+                resultsList.innerHTML = html;
+            }
+        } catch (error) {
+            console.error('Ошибка поиска:', error);
+            resultsList.innerHTML = '<p>Ошибка при поиске. Попробуйте позже.</p>';
+        }
+    }
+
+    // Обработка отправки формы (без перезагрузки)
+    searchForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const query = searchInput.value.trim();
+        // Обновляем URL без перезагрузки (чтобы можно было скопировать ссылку)
+        const newUrl = `${window.location.pathname}?q=${encodeURIComponent(query)}`;
+        window.history.pushState({ q: query }, '', newUrl);
+        performSearch(query);
+    });
+
+    // При загрузке страницы берём q из URL и выполняем поиск
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialQuery = urlParams.get('q');
+    if (initialQuery) {
+        searchInput.value = initialQuery;
+        performSearch(initialQuery);
+    } else {
+        resultsList.innerHTML = '<p>Введите запрос для поиска</p>';
+    }
+
+    // Экранирование HTML
+    function escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+</script>
+</body>
+</html>
