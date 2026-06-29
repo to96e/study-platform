@@ -4,7 +4,7 @@
 
 -- 1. Вставка Теста 1
 INSERT INTO tests (topic_id, title, description, order_num)
-VALUES (21,
+VALUES (25,
         'Основы коллекций: List, Set и контракты',
         'Проверка базового понимания иерархии List/Set, нюансов ArrayList, а также критически важного контракта между equals и hashCode.',
         1);
@@ -17,12 +17,13 @@ SELECT id, 'single_choice', 'basic',
        'Иерархия начинается с интерфейса Collection, который определяет базовое поведение для всех коллекций элементов.',
        1
 FROM tests
-WHERE topic_id = 21 AND order_num = 1;
+WHERE topic_id = 25 AND order_num = 1;
 
 -- Потом варианты ответов для этого вопроса
 INSERT INTO answer_options (question_id, text, is_correct, feedback, error_type, order_num)
 SELECT q.id, opt.text, opt.is_correct, opt.feedback, opt.error_type, opt.order_num
 FROM questions q
+         JOIN tests t ON q.test_id = t.id
          CROSS JOIN (
     VALUES
         ('Iterable', false::boolean, 'Iterable — это основа для перебора, но не корень иерархии хранения.', 'hierarchy_confusion', 'A'),
@@ -30,7 +31,8 @@ FROM questions q
         ('Map', false::boolean, 'Map не наследует Collection. Это отдельная ветвь иерархии.', 'hierarchy_confusion', 'C'),
         ('List', false::boolean, 'List — это дочерний интерфейс, а не корень.', 'hierarchy_confusion', 'D')
 ) AS opt(text, is_correct, feedback, error_type, order_num)
-WHERE q.test_id = (SELECT id FROM tests WHERE topic_id = 21 AND order_num = 1)
+WHERE t.topic_id = 25
+  AND t.order_num = 1
   AND q.order_num = 1;
 
 -- 3. Вопрос 2 (multiple_choice)
@@ -40,11 +42,12 @@ SELECT id, 'multiple_choice', 'applied',
        'ArrayList — это надстройка над массивом, обеспечивающая O(1) доступ по индексу и не являющаяся потокобезопасной.',
        2
 FROM tests
-WHERE topic_id = 21 AND order_num = 1;
+WHERE topic_id = 25 AND order_num = 1;
 
 INSERT INTO answer_options (question_id, text, is_correct, feedback, error_type, order_num)
 SELECT q.id, opt.text, opt.is_correct, opt.feedback, opt.error_type, opt.order_num
 FROM questions q
+         JOIN tests t ON q.test_id = t.id
          CROSS JOIN (
     VALUES
         ('ArrayList синхронизирован и потокобезопасен "из коробки".', false::boolean, 'ArrayList не потокобезопасен. Для этого нужно использовать Collections.synchronizedList.', 'thread_safety_fallacy', 'A'),
@@ -52,7 +55,8 @@ FROM questions q
         ('В основе ArrayList лежит обычный массив (Object[]).', true::boolean, 'Да, ArrayList — это обертка над динамически расширяемым массивом.', NULL, 'C'),
         ('Доступ к элементу по индексу в ArrayList выполняется за O(log n).', false::boolean, 'Доступ по индексу происходит за константное время O(1).', 'complexity_misunderstanding', 'D')
 ) AS opt(text, is_correct, feedback, error_type, order_num)
-WHERE q.test_id = (SELECT id FROM tests WHERE topic_id = 21 AND order_num = 1)
+WHERE t.topic_id = 25
+  AND t.order_num = 1
   AND q.order_num = 2;
 
 -- 4. Вопрос 3 (single_choice)
@@ -62,11 +66,12 @@ SELECT id, 'single_choice', 'basic',
        'HashSet.add(E e) возвращает false, если такой элемент уже существует (определяется через equals).',
        3
 FROM tests
-WHERE topic_id = 21 AND order_num = 1;
+WHERE topic_id = 25 AND order_num = 1;
 
 INSERT INTO answer_options (question_id, text, is_correct, feedback, error_type, order_num)
 SELECT q.id, opt.text, opt.is_correct, opt.feedback, opt.error_type, opt.order_num
 FROM questions q
+         JOIN tests t ON q.test_id = t.id
          CROSS JOIN (
     VALUES
         ('Будет выброшено исключение.', false::boolean, 'Исключения не будет.', NULL, 'A'),
@@ -74,7 +79,8 @@ FROM questions q
         ('Элемент не будет добавлен, метод add() вернет false.', true::boolean, 'Именно так. HashSet использует Map, и при наличии такого же ключа метод put не перезаписывает значение, а add возвращает false.', NULL, 'C'),
         ('Элемент будет добавлен, если у него другой hashCode.', false::boolean, 'Понятие дубликата в Set определяется методами equals. Если объекты равны по equals, они являются дубликатами независимо от hashCode.', 'equals_hashcode_myth', 'D')
 ) AS opt(text, is_correct, feedback, error_type, order_num)
-WHERE q.test_id = (SELECT id FROM tests WHERE topic_id = 21 AND order_num = 1)
+WHERE t.topic_id = 25
+  AND t.order_num = 1
   AND q.order_num = 3;
 
 -- Продолжайте по тому же шаблону для остальных вопросов...

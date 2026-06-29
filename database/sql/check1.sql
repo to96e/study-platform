@@ -1,18 +1,13 @@
--- 1. Проверим, что тесты привязались к теме
-SELECT t.title AS test_title, top.title AS topic_title
-FROM tests t
-         JOIN topics top ON t.topic_id = top.id
-WHERE top.id = 1;
-
--- 2. Посчитаем количество вопросов в каждом тесте
-SELECT t.title, COUNT(q.id) as question_count
-FROM tests t
-         JOIN questions q ON t.id = q.test_id
-WHERE t.topic_id = 1
-GROUP BY t.id;
-
--- 3. Проверим типы вопросов в тесте
-SELECT q.type, COUNT(*) FROM questions q
-                                 JOIN tests t ON q.test_id = t.id
-WHERE t.title = 'Основы коллекций: List, Set и контракты'
-GROUP BY q.type;
+-- Проверить ответы для каждого вопроса
+SELECT
+    q.order_num AS question_num,
+    q.type,
+    LEFT(q.text, 60) AS question_text,
+    ao.order_num AS option_letter,
+    LEFT(ao.text, 50) AS option_text,
+    ao.is_correct
+FROM questions q
+    JOIN tests t ON q.test_id = t.id
+    JOIN answer_options ao ON q.id = ao.question_id
+WHERE t.topic_id = 25 AND t.order_num = 1
+ORDER BY q.order_num, ao.order_num;
