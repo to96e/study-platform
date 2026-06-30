@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict XZssXdBv1q2Wu8ZmkuK9HwCOj0ypanAu5dwaDNyteQ4GzUFjt4WgGpFT2wgbEL5
+\restrict c2MEINbZvr1hIJ2EdqcXdwBU3KlGsP9LJyEBujuzcoJ6cLfNWmwTN4vonDz4Lf5
 
 -- Dumped from database version 18.3
 -- Dumped by pg_dump version 18.3
@@ -76,8 +76,9 @@ CREATE TABLE public.questions (
     explanation text NOT NULL,
     points integer DEFAULT 1 NOT NULL,
     order_num integer DEFAULT 1 NOT NULL,
-    CONSTRAINT questions_difficulty_check CHECK (((difficulty)::text = ANY ((ARRAY['basic'::character varying, 'applied'::character varying, 'analytical'::character varying])::text[]))),
-    CONSTRAINT questions_type_check CHECK (((type)::text = ANY ((ARRAY['single_choice'::character varying, 'multiple_choice'::character varying, 'code_analysis'::character varying, 'sequence'::character varying, 'fill_gap'::character varying])::text[])))
+    expected_answer text,
+    CONSTRAINT questions_difficulty_check CHECK (((difficulty)::text = ANY (ARRAY[('basic'::character varying)::text, ('applied'::character varying)::text, ('analytical'::character varying)::text]))),
+    CONSTRAINT questions_type_check CHECK (((type)::text = ANY (ARRAY[('single_choice'::character varying)::text, ('multiple_choice'::character varying)::text, ('code_analysis'::character varying)::text, ('sequence'::character varying)::text, ('fill_gap'::character varying)::text])))
 );
 
 
@@ -154,7 +155,7 @@ CREATE TABLE public.test_attempts (
     completed_at timestamp without time zone,
     score integer DEFAULT 0,
     status character varying(20) DEFAULT 'in_progress'::character varying,
-    CONSTRAINT test_attempts_status_check CHECK (((status)::text = ANY ((ARRAY['in_progress'::character varying, 'completed'::character varying])::text[])))
+    CONSTRAINT test_attempts_status_check CHECK (((status)::text = ANY (ARRAY[('in_progress'::character varying)::text, ('completed'::character varying)::text])))
 );
 
 
@@ -377,7 +378,7 @@ COPY public.answer_options (id, question_id, text, is_correct, feedback, error_t
 -- Data for Name: questions; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.questions (id, test_id, type, difficulty, text, code_snippet, explanation, points, order_num) FROM stdin;
+COPY public.questions (id, test_id, type, difficulty, text, code_snippet, explanation, points, order_num, expected_answer) FROM stdin;
 \.
 
 
@@ -759,5 +760,5 @@ ALTER TABLE ONLY public.user_topic_stats
 -- PostgreSQL database dump complete
 --
 
-\unrestrict XZssXdBv1q2Wu8ZmkuK9HwCOj0ypanAu5dwaDNyteQ4GzUFjt4WgGpFT2wgbEL5
+\unrestrict c2MEINbZvr1hIJ2EdqcXdwBU3KlGsP9LJyEBujuzcoJ6cLfNWmwTN4vonDz4Lf5
 

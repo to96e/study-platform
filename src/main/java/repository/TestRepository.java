@@ -1,0 +1,21 @@
+// src/main/java/repository/TestRepository.java
+package repository;
+
+import model.*;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface TestRepository {
+    List<Test> findTestsByTopicId(Integer topicId);
+    Optional<Test> findTestById(Integer testId);
+    List<Question> findQuestionsByTestId(Integer testId);
+    List<AnswerOption> findAnswerOptionsByQuestionId(Integer questionId);
+
+    // Методы для попыток
+    TestAttempt startAttempt(Integer userId, Integer testId);
+    void saveUserAnswer(UserAnswer userAnswer);
+    TestAttempt completeAttempt(Integer attemptId);
+    Optional<TestAttempt> findAttemptById(Integer attemptId);
+    List<UserAnswer> findUserAnswersByAttemptId(Integer attemptId);
+}
