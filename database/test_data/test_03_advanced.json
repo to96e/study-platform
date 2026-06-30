@@ -1,0 +1,107 @@
+[
+  {
+    "test_title": "Продвинутые нюансы и граничные случаи",
+    "test_description": "Тест на глубокое понимание: работа с null, производительность структур, неизменяемые коллекции, Concurrency. Включает отработку ошибок из Теста 2.",
+    "order_num": 3,
+    "questions": [
+      {
+        "type": "multiple_choice",
+        "difficulty": "analytical",
+        "text": "Какие коллекции позволяют добавлять null-значения? (Выберите все подходящие)",
+        "code_snippet": null,
+        "options": [
+          {"text": "ArrayList", "is_correct": true, "feedback": "ArrayList позволяет хранить null-элементы.", "error_type": null, "order_num": "A"},
+          {"text": "HashSet", "is_correct": true, "feedback": "HashSet допускает ОДИН null-элемент.", "error_type": null, "order_num": "B"},
+          {"text": "TreeSet", "is_correct": false, "feedback": "TreeSet не допускает null. При попытке добавить или даже создать TreeSet из null будет NullPointerException.", "error_type": "null_handling", "order_num": "C"},
+          {"text": "HashMap (как ключ)", "is_correct": true, "feedback": "HashMap позволяет один null-ключ.", "error_type": null, "order_num": "D"},
+          {"text": "ConcurrentHashMap (как ключ)", "is_correct": false, "feedback": "ConcurrentHashMap НЕ допускает null-ключи и значения, бросая NPE.", "error_type": "null_handling", "order_num": "E"}
+        ],
+        "explanation": "Работа с null — граничный случай, различающийся в разных коллекциях. ConcurrentHashMap категорически запрещает null."
+      },
+      {
+        "type": "single_choice",
+        "difficulty": "basic",
+        "text": "Какая структура данных обеспечивает ПРЕДСКАЗУЕМЫЙ порядок итерации в порядке ДОБАВЛЕНИЯ элементов?",
+        "code_snippet": null,
+        "options": [
+          {"text": "HashSet", "is_correct": false, "feedback": "HashSet не гарантирует порядок.", "error_type": null, "order_num": "A"},
+          {"text": "LinkedHashMap", "is_correct": true, "feedback": "Именно для этого она и создана. Поддерживает двусвязный список.", "error_type": null, "order_num": "B"},
+          {"text": "TreeMap", "is_correct": false, "feedback": "TreeMap сортирует по ключам.", "error_type": null, "order_num": "C"},
+          {"text": "EnumMap", "is_correct": false, "feedback": "EnumMap хранит порядок в соответствии с ordinal() ключей-Enum.", "error_type": "order_confusion", "order_num": "D"}
+        ],
+        "explanation": "LinkedHashSet и LinkedHashMap сохраняют порядок вставки, что полезно для кэширования (LRU)."
+      },
+      {
+        "type": "fill_gap",
+        "difficulty": "applied",
+        "text": "Заполните пропуск в лямбда-выражении, который корректно сравнивает два объекта Person по имени, а при равном имени — по возрасту (имя не может быть null).",
+        "code_snippet": "Comparator<Person> comp = Comparator.______________;\n// где p1, p2 — объекты с getName():String и getAge():Integer",
+        "options": [],
+        "explanation": "Правильный ответ: comparing(Person::getName).thenComparingInt(Person::getAge). Это показывает знание современных API.",
+        "expected_answer": "comparing(Person::getName).thenComparingInt(Person::getAge)"
+      },
+      {
+        "type": "code_analysis",
+        "difficulty": "analytical",
+        "text": "Почему, несмотря на значение переменной, этот код БЕЗОПАСЕН (не упадет с NPE) и что выведет?",
+        "code_snippet": "Map<String, Integer> map = new HashMap<>();\nmap.put(\"Key\", null);\nInteger val = map.get(\"Key\");\nSystem.out.println(val + 1);",
+        "options": [
+          {"text": "Выведет 'null1' (конкатенация).", "is_correct": false, "feedback": "Будет не конкатенация, а распаковка.", "error_type": "autoboxing", "order_num": "A"},
+          {"text": "Выведет 1.", "is_correct": false, "feedback": "Автоупаковка null невозможна.", "error_type": "autoboxing", "order_num": "B"},
+          {"text": "Бросит NullPointerException.", "is_correct": true, "feedback": "Оператор + вызывает val.intValue() (автораспаковку) для null, что ведет к NPE.", "error_type": "autoboxing", "order_num": "C"},
+          {"text": "Выведет 'null'.", "is_correct": false, "feedback": "Арифметическая операция не даст строку.", "error_type": "autoboxing", "order_num": "D"}
+        ],
+        "explanation": "Типичная ошибка: забытая автораспаковка. Map.get вернул null (что допустимо), но арифметика с Integer требует int."
+      },
+      {
+        "type": "single_choice",
+        "difficulty": "analytical",
+        "text": "В чем главное преимущество EnumSet перед HashSet для перечислений?",
+        "code_snippet": null,
+        "options": [
+          {"text": "EnumSet допускает дубликаты.", "is_correct": false, "feedback": "Set по определению не допускает дубликатов.", "error_type": null, "order_num": "A"},
+          {"text": "EnumSet потокобезопасен.", "is_correct": false, "feedback": "Обычный EnumSet не потокобезопасен.", "error_type": null, "order_num": "B"},
+          {"text": "EnumSet экстремально быстр и компактен, так как внутри использует битовый вектор (bit fields).", "is_correct": true, "feedback": "Да, это одно из главных оптимизационных решений в Java.", "error_type": null, "order_num": "C"},
+          {"text": "EnumSet сохраняет порядок объявления констант.", "is_correct": false, "feedback": "Это делает и HashSet (хотя и без гарантии), а EnumSet делает это по спецификации, но главное преимущество — скорость.", "error_type": null, "order_num": "D"}
+        ],
+        "explanation": "EnumSet — это набор битовых масок, операции над которыми выполняются за O(1) и очень быстро."
+      },
+      {
+        "type": "sequence",
+        "difficulty": "basic",
+        "text": "Расставьте шаги создания НЕИЗМЕНЯЕМОЙ копии списка в правильном порядке:",
+        "code_snippet": null,
+        "options": [],
+        "steps": [
+          {"text": "Создать изменяемый список (new ArrayList<>()).", "order_index": 1},
+          {"text": "Добавить элементы в список.", "order_index": 2},
+          {"text": "Передать список в List.copyOf() или Collections.unmodifiableList().", "order_index": 3},
+          {"text": "Попытаться модифицировать результат (приведет к исключению).", "order_index": 4}
+        ],
+        "explanation": "Сначала формируем данные, затем заворачиваем в неизменяемую обертку или копию."
+      },
+      {
+        "type": "single_choice",
+        "difficulty": "analytical",
+        "text": "[ОТРАБОТКА ОШИБКИ ИЗ ТЕСТА 2] Какой метод нужно использовать для УСЛОВНОГО удаления элементов из коллекции, чтобы избежать ConcurrentModificationException в Java 8+?",
+        "code_snippet": null,
+        "options": [
+          {"text": "Iterator.remove()", "is_correct": false, "feedback": "Это классический способ, но вопрос про Java 8+ синтаксический сахар.", "error_type": null, "order_num": "A"},
+          {"text": "Collection.removeIf(Predicate)", "is_correct": true, "feedback": "Да, removeIf — это декларативный и безопасный способ удаления по условию, не требующий ручного написания итератора.", "error_type": null, "order_num": "B"},
+          {"text": "Stream API и .filter()", "is_correct": false, "feedback": "Filter создает новую коллекцию, а не модифицирует старую.", "error_type": "api_misuse", "order_num": "C"},
+          {"text": "ListIterator.set()", "is_correct": false, "feedback": "set() заменяет элемент, а не удаляет.", "error_type": null, "order_num": "D"}
+        ],
+        "explanation": "removeIf — это современный ответ на проблему безопасного удаления, отмеченную в прошлом тесте."
+      },
+      {
+        "type": "fill_gap",
+        "difficulty": "applied",
+        "text": "Впишите название класса коллекции, которая ВСЕГДА хранит ключи в отсортированном виде и НЕ допускает null.",
+        "code_snippet": null,
+        "options": [],
+        "explanation": "Это TreeMap. Типичная путаница с LinkedHashMap (порядок вставки) и HashMap (допускает null).",
+        "expected_answer": "TreeMap"
+      }
+    ]
+  }
+]
