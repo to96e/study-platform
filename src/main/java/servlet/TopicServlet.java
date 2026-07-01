@@ -128,7 +128,7 @@ public class TopicServlet extends HttpServlet {
         }
 
         // 6. По умолчанию: главная страница
-        req.getRequestDispatcher("/index.html").forward(req, resp);
+        req.getRequestDispatcher("/content.html").forward(req, resp);
     }
 
     @Override

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Диагностика карты тестов</title>
+    <style>
+        body {
+            font-family: monospace;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+        }
+        .section {
+            margin: 20px 0;
+            padding: 15px;
+            background: #2d2d2d;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        .success { border-left-color: #4caf50; }
+        .error { border-left-color: #f44336; }
+        .warning { border-left-color: #ff9800; }
+        pre {
+            background: #1e1e1e;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        button {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #764ba2; }
+        .status {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+        .status-ok { background: #4caf50; color: white; }
+        .status-error { background: #f44336; color: white; }
+    </style>
+</head>
+<body>
+<h1>🔍 Диагностика карты тестов</h1>
+
+<div class="section">
+    <h3>Информация о странице</h3>
+    <div id="pageInfo"></div>
+</div>
+
+<div class="section">
+    <h3>1. API: Темы (/topics/api/tree)</h3>
+    <div id="topicsResult"></div>
+</div>
+
+<div class="section">
+    <h3>2. API: Тесты (/test/api/all)</h3>
+    <div id="testsResult"></div>
+</div>
+
+<div class="section">
+    <h3>3. Данные для отрисовки</h3>
+    <div id="renderData"></div>
+</div>
+
+<div class="section">
+    <h3>Действия</h3>
+    <button onclick="location.reload()">🔄 Перезагрузить</button>
+    <button onclick="testAPIs()">🔄 Перетестировать API</button>
+    <button onclick="location.href='/'">🏠 На главную</button>
+</div>
+
+<script>
+    const contextPath = window.location.pathname.split('/')[1];
+
+    // Информация о странице
+    document.getElementById('pageInfo').innerHTML = `
+            <p><strong>URL:</strong> ${window.location.href}</p>
+            <p><strong>Pathname:</strong> ${window.location.pathname}</p>
+            <p><strong>ContextPath:</strong> ${contextPath}</p>
+            <p><strong>Search:</strong> ${window.location.search || '(нет)'}</p>
+        `;
+
+    async function testAPIs() {
+        // Тест API тем
+        const topicsDiv = document.getElementById('topicsResult');
+        topicsDiv.innerHTML = '<p>⏳ Загрузка...</p>';
+
+        try {
+            const topicsUrl = `/${contextPath}/topics/api/tree`;
+            console.log('Fetching topics from:', topicsUrl);
+
+            const topicsResp = await fetch(topicsUrl);
+            console.log('Topics response status:', topicsResp.status);
+
+            const topicsText = await topicsResp.text();
+            console.log('Topics raw response:', topicsText);
+
+            let topicsData;
+            try {
+                topicsData = JSON.parse(topicsText);
+            } catch (e) {
+                topicsDiv.innerHTML = `
+                        <div class="error">
+                            <span class="status status-error">ОШИБКА</span>
+                            <p>Невалидный JSON. Статус: ${topicsResp.status}</p>
+                            <pre>${escapeHtml(topicsText.substring(0, 500))}</pre>
+                        </div>
+                    `;
+                return;
+            }
+
+            if (Array.isArray(topicsData)) {
+                topicsDiv.innerHTML = `
+                        <div class="success">
+                            <span class="status status-ok">OK</span>
+                            <p>Получено тем: <strong>${topicsData.length}</strong></p>
+                            <pre>${escapeHtml(JSON.stringify(topicsData.slice(0, 3), null, 2))}</pre>
+                            ${topicsData.length > 3 ? `<p>... и ещё ${topicsData.length - 3}</p>` : ''}
+                        </div>
+                    `;
+                window.topicsData = topicsData;
+            } else {
+                topicsDiv.innerHTML = `
+                        <div class="warning">
+                            <span class="status status-ok">OK</span>
+                            <p>Ответ получен, но это не массив:</p>
+                            <pre>${escapeHtml(JSON.stringify(topicsData, null, 2))}</pre>
+                        </div>
+                    `;
+            }
+        } catch (error) {
+            topicsDiv.innerHTML = `
+                    <div class="error">
+                        <span class="status status-error">ОШИБКА</span>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            console.error('Topics error:', error);
+        }
+
+        // Тест API тестов
+        const testsDiv = document.getElementById('testsResult');
+        testsDiv.innerHTML = '<p>⏳ Загрузка...</p>';
+
+        try {
+            const testsUrl = `/${contextPath}/test/api/all`;
+            console.log('Fetching tests from:', testsUrl);
+
+            const testsResp = await fetch(testsUrl);
+            console.log('Tests response status:', testsResp.status);
+
+            const testsText = await testsResp.text();
+            console.log('Tests raw response:', testsText);
+
+            let testsData;
+            try {
+                testsData = JSON.parse(testsText);
+            } catch (e) {
+                testsDiv.innerHTML = `
+                        <div class="error">
+                            <span class="status status-error">ОШИБКА</span>
+                            <p>Невалидный JSON. Статус: ${testsResp.status}</p>
+                            <pre>${escapeHtml(testsText.substring(0, 500))}</pre>
+                        </div>
+                    `;
+                return;
+            }
+
+            if (Array.isArray(testsData)) {
+                testsDiv.innerHTML = `
+                        <div class="success">
+                            <span class="status status-ok">OK</span>
+                            <p>Получено тестов: <strong>${testsData.length}</strong></p>
+                            <pre>${escapeHtml(JSON.stringify(testsData, null, 2))}</pre>
+                        </div>
+                    `;
+                window.testsData = testsData;
+
+                // Анализ структуры тестов
+                if (testsData.length > 0) {
+                    const firstTest = testsData[0];
+                    const testFields = Object.keys(firstTest);
+                    document.getElementById('renderData').innerHTML = `
+                            <div class="success">
+                                <p><strong>Первый тест:</strong></p>
+                                <p>ID: ${firstTest.id}</p>
+                                <p>Title: ${firstTest.title}</p>
+                                <p>TopicId: ${firstTest.topicId}</p>
+                                <p>Поля: ${testFields.join(', ')}</p>
+                                <pre>${escapeHtml(JSON.stringify(firstTest, null, 2))}</pre>
+                            </div>
+                        `;
+                }
+            } else {
+                testsDiv.innerHTML = `
+                        <div class="warning">
+                            <span class="status status-ok">OK</span>
+                            <p>Ответ получен, но это не массив:</p>
+                            <pre>${escapeHtml(JSON.stringify(testsData, null, 2))}</pre>
+                        </div>
+                    `;
+            }
+        } catch (error) {
+            testsDiv.innerHTML = `
+                    <div class="error">
+                        <span class="status status-error">ОШИБКА</span>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            console.error('Tests error:', error);
+        }
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // Автозапуск
+    testAPIs();
+</script>
+</body>
+</html>

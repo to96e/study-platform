@@ -454,9 +454,9 @@
             const testsResponse = await fetch(`/${contextPath}/test/api/all`);
             tests = await testsResponse.json();
 
-            if (tests.length === 0) {
-                createDemoData();
-            }
+            // if (tests.length === 0) {
+            //     createDemoData();
+            // }
 
             calculateLayout();
             updateProgressSidebar();
