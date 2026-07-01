@@ -5,7 +5,7 @@ import java.util.List;
 
 public class Test {
     private Integer id;
-    private Integer topic_id;
+    private Integer topicId;
     private String title;
     private String description;
     private Integer orderNum;
@@ -19,8 +19,8 @@ public class Test {
         return id;
     }
 
-    public Integer getTopic_id() {
-        return topic_id;
+    public Integer getTopicId() {
+        return topicId;
     }
 
     public String getTitle(){
@@ -44,8 +44,8 @@ public class Test {
         this.id = id;
     }
 
-    public void setTopic_id(Integer topic_id) {
-        this.topic_id = topic_id;
+    public void setTopicId(Integer topicId) {
+        this.topicId = topicId;
     }
 
     public void setTitle(String title){
@@ -64,16 +64,16 @@ public class Test {
         this.createdAt = createdAt;
     }
 
-
     @Override
-    public String toString(){
-        return "Topic{" +
-                "id= " + id + "; " +
-                "title= " + title + "; " +
-                "description= " + description + "; " +
-                "orderNum= " + orderNum + "; " +
-                "createdAt= " + createdAt + "; " +
-                "}";
+    public String toString() {
+        return "Test{" +
+                "id=" + id +
+                ", topicId=" + topicId +
+                ", title='" + title + '\'' +
+                ", description='" + description + '\'' +
+                ", orderNum=" + orderNum +
+                ", createdAt=" + createdAt +
+                '}';
     }
 
     public static void main(String[] args) {

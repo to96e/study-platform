@@ -19,6 +19,27 @@ public class JdbcTestRepository implements TestRepository {
     }
 
     @Override
+    public List<Test> findAll(){
+        String sql = "SELECT id, topic_id, title, description, order_num, created_at FROM tests ORDER BY topic_id";
+
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            List<Test> tests = new ArrayList<>();
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    tests.add(mapTest(rs));
+                }
+                return tests;
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to find tests", e);
+        }
+    }
+
+    @Override
     public List<Test> findTestsByTopicId(Integer topicId) {
         String sql = "SELECT id, topic_id, title, description, order_num, created_at FROM tests WHERE topic_id = ? ORDER BY order_num";
         List<Test> tests = new ArrayList<>();
@@ -155,8 +176,25 @@ public class JdbcTestRepository implements TestRepository {
 
     @Override
     public List<UserAnswer> findUserAnswersByAttemptId(Integer attemptId) {
-        // Implementation...
-        return List.of();
+        String sql = "SELECT id, attempt_id, question_id, user_response::text, is_correct, error_type, answered_at " +
+                "FROM user_answers WHERE attempt_id = ? ORDER BY answered_at";
+
+        List<UserAnswer> userAnswers = new ArrayList<>();
+
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, attemptId);
+            ResultSet rs = stmt.executeQuery();
+
+            while (rs.next()) {
+                userAnswers.add(mapUserAnswer(rs));
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to find user answers by attempt id: " + attemptId, e);
+        }
+
+        return userAnswers;
     }
 
     // --- Helper Methods for Mapping ResultSets ---
@@ -209,5 +247,23 @@ public class JdbcTestRepository implements TestRepository {
         attempt.setScore(rs.getInt("score"));
         attempt.setStatus(rs.getString("status"));
         return attempt;
+    }
+
+    private UserAnswer mapUserAnswer(ResultSet rs) throws SQLException {
+        UserAnswer userAnswer = new UserAnswer();
+        userAnswer.setId(rs.getInt("id"));
+        userAnswer.setAttemptId(rs.getInt("attempt_id"));
+        userAnswer.setQuestionId(rs.getInt("question_id"));
+        // Преобразуем jsonb в строку (::text)
+        userAnswer.setUserResponse(rs.getString("user_response"));
+        userAnswer.setCorrect(rs.getBoolean("is_correct"));
+        userAnswer.setErrorType(rs.getString("error_type"));
+
+        Timestamp answeredAt = rs.getTimestamp("answered_at");
+        if (answeredAt != null) {
+            userAnswer.setAnsweredAt(answeredAt.toLocalDateTime());
+        }
+
+        return userAnswer;
     }
 }

@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface TestRepository {
+    List<Test> findAll();
     List<Test> findTestsByTopicId(Integer topicId);
     Optional<Test> findTestById(Integer testId);
     List<Question> findQuestionsByTestId(Integer testId);

@@ -3,10 +3,12 @@ package com.onetarget;
 import exception.DatabaseException;
 import exception.SessionNotFoundException;
 import exception.TopicNotFoundException;
-import model.Topic;
+import model.*;
 import repository.*;
 import service.StudyService;
 import service.StudyServiceImpl;
+import service.TestService;
+import service.TestServiceImpl;
 import util.DatabaseConnectionManager;
 
 import java.sql.Connection;
@@ -35,58 +37,14 @@ public class Main {
     }
 
     public static void main(String[] args) {
-        TopicRepository repository = new JdbcTopicRepository();
+        TopicRepository topicRepository = new JdbcTopicRepository();
         StudySessionRepository sessionRepository = new JdbcStudySessionRepository();
-        StudyService service = new StudyServiceImpl(repository, sessionRepository);
+        TestRepository testRepository = new JdbcTestRepository();
+        StudyService service = new StudyServiceImpl(topicRepository, sessionRepository);
+        TestService testService = new TestServiceImpl(testRepository);
 
-        System.out.println(service.searchTopics("LinkedList"));
+        System.out.println(testService.getAllTests());
 
-//        try {
-//            Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
-//            Statement stmt = conn.createStatement();
-//            stmt.executeQuery("TRUNCATE TABLE study_sessions, topics RESTART IDENTITY");
-//            stmt.close();
-//            conn.close();
-//        } catch (SQLException e) {
-//            e.printStackTrace();
-//        }
-
-//        service.createTopic("Title1", "description2");
-//        service.createTopic("Title2", "description2");
-//        service.createTopic("Title3", "description2");
-//
-//        System.out.println(service.getAllTopics());
-//        System.out.println(service.getAllSessions());
-//
-//        try {
-//            service.addStudySession(99, "Test1");
-//        } catch (TopicNotFoundException e) {
-//            System.err.println(e.getMessage());
-//        }
-//
-//        try {
-//            System.out.println(service.getSessionByTopic(99));
-//        } catch (SessionNotFoundException e) {
-//            System.err.println(e.getMessage());
-//        }
-//
-//        try {
-//            service.addStudySession(13, "Test2");
-//            System.out.println(service.getSessionByTopic(13));
-//        } catch (TopicNotFoundException e) {
-//            System.err.println(e.getMessage());
-//        } catch (DatabaseException databaseException) {
-//            System.err.println(databaseException.getMessage());
-//        }
-//
-//        try {
-//            service.completeTopic(15);
-//        } catch (TopicNotFoundException e) {
-//            System.err.println(e.getMessage());
-//        }
-//
-//        System.out.println(service.getAllTopics());
-//        System.out.println(service.getAllSessions());
     }
 
 }
