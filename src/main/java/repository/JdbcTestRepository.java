@@ -6,6 +6,7 @@ import util.DatabaseConnectionManager;
 
 import javax.sql.DataSource;
 import java.sql.*;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -108,36 +109,62 @@ public class JdbcTestRepository implements TestRepository {
 
     @Override
     public TestAttempt startAttempt(Integer userId, Integer testId) {
-        String sql = "INSERT INTO test_attempts (user_id, test_id, started_at, status) VALUES (?, ?, ?, 'in_progress')";
+        String sql = "INSERT INTO test_attempts (user_id, test_id, started_at, status) " +
+                "VALUES (?, ?, ?, 'in_progress')";
+
         try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+
             stmt.setInt(1, userId);
             stmt.setInt(2, testId);
-            stmt.setTimestamp(3, Timestamp.valueOf(java.time.LocalDateTime.now()));
-            stmt.executeUpdate();
+            stmt.setTimestamp(3, Timestamp.valueOf(LocalDateTime.now()));
+
+            int rows = stmt.executeUpdate();
+            System.out.println("Started attempt: userId=" + userId + ", testId=" + testId + ", rows=" + rows);
+
             ResultSet keys = stmt.getGeneratedKeys();
             if (keys.next()) {
                 TestAttempt attempt = new TestAttempt();
                 attempt.setId(keys.getInt(1));
+                attempt.setUserId(userId);
+                attempt.setTestId(testId);
+                attempt.setStartedAt(LocalDateTime.now());
+                attempt.setStatus("in_progress");
+
+                System.out.println("Created attempt with id: " + attempt.getId());
                 return attempt;
             }
         } catch (SQLException e) {
             throw new RuntimeException("Failed to start test attempt", e);
         }
-        return null;
+        throw new RuntimeException("Failed to get generated keys for attempt");
     }
 
     @Override
     public void saveUserAnswer(UserAnswer userAnswer) {
-        String sql = "INSERT INTO user_answers (attempt_id, question_id, user_response, is_correct, error_type) VALUES (?, ?, ?::jsonb, ?, ?)";
+        String sql = "INSERT INTO user_answers (attempt_id, question_id, user_response, is_correct, error_type, answered_at) " +
+                "VALUES (?, ?, ?::jsonb, ?, ?, ?)";
+
         try (Connection conn = dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
+
             stmt.setInt(1, userAnswer.getAttemptId());
             stmt.setInt(2, userAnswer.getQuestionId());
-            stmt.setString(3, userAnswer.getUserResponse());
+
+            // Оборачиваем ответ в JSON строку для jsonb поля
+            String jsonResponse = "\"" + userAnswer.getUserResponse().replace("\"", "\\\"") + "\"";
+            stmt.setString(3, jsonResponse);
+
             stmt.setBoolean(4, userAnswer.isCorrect());
             stmt.setString(5, userAnswer.getErrorType());
-            stmt.executeUpdate();
+            stmt.setTimestamp(6, Timestamp.valueOf(userAnswer.getAnsweredAt() != null ?
+                    userAnswer.getAnsweredAt() : LocalDateTime.now()));
+
+            int rows = stmt.executeUpdate();
+            System.out.println("Saved user answer: attemptId=" + userAnswer.getAttemptId() +
+                    ", questionId=" + userAnswer.getQuestionId() +
+                    ", rows affected=" + rows);
+
         } catch (SQLException e) {
             throw new RuntimeException("Failed to save user answer", e);
         }
@@ -195,6 +222,30 @@ public class JdbcTestRepository implements TestRepository {
         }
 
         return userAnswers;
+    }
+
+    // В JdbcTestRepository.java
+    public Optional<Question> findQuestionById(Integer questionId) {
+        String sql = "SELECT id, test_id, type, difficulty, text, code_snippet, explanation, " +
+                "points, order_num, expected_answer " +
+                "FROM questions WHERE id = ?";
+
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, questionId);
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                Question question = mapQuestion(rs);
+                // Загружаем варианты ответов
+                question.setAnswerOptions(findAnswerOptionsByQuestionId(questionId));
+                return Optional.of(question);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to find question by id: " + questionId, e);
+        }
+        return Optional.empty();
     }
 
     // --- Helper Methods for Mapping ResultSets ---

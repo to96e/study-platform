@@ -12,6 +12,7 @@ public interface TestRepository {
     Optional<Test> findTestById(Integer testId);
     List<Question> findQuestionsByTestId(Integer testId);
     List<AnswerOption> findAnswerOptionsByQuestionId(Integer questionId);
+    Optional<Question> findQuestionById(Integer questionId);
 
     // Методы для попыток
     TestAttempt startAttempt(Integer userId, Integer testId);

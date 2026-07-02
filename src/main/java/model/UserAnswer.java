@@ -12,7 +12,9 @@ public class UserAnswer {
     private String errorType;
     private LocalDateTime answeredAt;
 
-    public UserAnswer() {};
+    public UserAnswer() {
+        this.answeredAt = LocalDateTime.now();
+    };
 
     public Integer getId() {
         return id;

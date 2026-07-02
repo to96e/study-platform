@@ -2,6 +2,8 @@ package service;
 
 import model.*;
 import repository.TestRepository;
+
+import java.util.Arrays;
 import java.util.List;
 
 public class TestServiceImpl implements TestService {
@@ -30,20 +32,49 @@ public class TestServiceImpl implements TestService {
     @Override
     public void submitAnswer(Integer attemptId, Integer questionId, String userResponse) {
         Question question = getQuestionById(questionId);
-        if (question == null) throw new RuntimeException("Question not found");
+        if (question == null) {
+            throw new RuntimeException("Question not found: " + questionId);
+        }
 
-        boolean isCorrect = checkAnswer(question, userResponse);
+        boolean isCorrect = false;
         String errorType = null;
 
-        // Определяем тип ошибки, если ответ неверный
-        if (!isCorrect) {
-            // Логика определения errorType из answer_options, где is_correct = false и совпал userResponse
-            // Это упрощенная версия
-            errorType = question.getAnswerOptions().stream()
-                    .filter(opt -> !opt.isCorrect() && opt.getText().equals(userResponse))
-                    .map(AnswerOption::getErrorType)
-                    .findFirst().orElse(null);
+        // Проверяем ответ в зависимости от типа вопроса
+        if (question.getAnswerOptions() != null && !question.getAnswerOptions().isEmpty()) {
+            // Для вопросов с вариантами ответов (single_choice, multiple_choice, code_analysis)
+            List<AnswerOption> correctOptions = question.getAnswerOptions().stream()
+                    .filter(AnswerOption::isCorrect)
+                    .toList();
+
+            if (question.getType().equals("multiple_choice")) {
+                // Для multiple_choice - проверяем, что выбраны все правильные и только правильные
+                List<String> userAnswers = Arrays.asList(userResponse.split(","));
+                List<String> correctTexts = correctOptions.stream()
+                        .map(AnswerOption::getText)
+                        .toList();
+                isCorrect = userAnswers.size() == correctTexts.size() &&
+                        userAnswers.containsAll(correctTexts);
+            } else {
+                // Для single_choice и code_analysis - проверяем, что выбран правильный вариант
+                isCorrect = correctOptions.stream()
+                        .anyMatch(opt -> opt.getText().equals(userResponse));
+            }
+
+            // Определяем errorType, если ответ неверный
+            if (!isCorrect) {
+                errorType = question.getAnswerOptions().stream()
+                        .filter(opt -> !opt.isCorrect() && opt.getText().equals(userResponse))
+                        .map(AnswerOption::getErrorType)
+                        .findFirst()
+                        .orElse(null);
+            }
+        } else if (question.getExpectedAnswer() != null) {
+            // Для fill_gap и sequence
+            isCorrect = userResponse.trim().equalsIgnoreCase(question.getExpectedAnswer().trim());
         }
+
+        System.out.println("Question " + questionId + ": userResponse=" + userResponse +
+                ", isCorrect=" + isCorrect + ", errorType=" + errorType);
 
         UserAnswer userAnswer = new UserAnswer();
         userAnswer.setAttemptId(attemptId);
@@ -92,9 +123,7 @@ public class TestServiceImpl implements TestService {
 
     @Override
     public Question getQuestionById(Integer questionId) {
-        // Поскольку findQuestionsByTestId получает все вопросы, нам нужен отдельный метод или обходной путь.
-        // Для простоты добавим поиск в репозитории (можно реализовать позже).
-        // Пока заглушка:
-        throw new UnsupportedOperationException("Implement findQuestionById in repository first");
+        return testRepository.findQuestionById(questionId)
+                .orElseThrow(() -> new RuntimeException("Question not found: " + questionId));
     }
 }

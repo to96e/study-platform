@@ -366,12 +366,12 @@
 
     function renderQuestion(question) {
         let html = `
-                <div class="question-card">
-                    <div class="question-number">
-                        ${getTypeLabel(question.type)} • ${getDifficultyLabel(question.difficulty)} • ${question.points} балл(ов)
-                    </div>
-                    <div class="question-text">${question.text}</div>
-            `;
+        <div class="question-card">
+            <div class="question-number">
+                ${getTypeLabel(question.type)} • ${getDifficultyLabel(question.difficulty)} • ${question.points} балл(ов)
+            </div>
+            <div class="question-text">${question.text}</div>
+    `;
 
         if (question.codeSnippet) {
             html += `<div class="code-snippet">${escapeHtml(question.codeSnippet)}</div>`;
@@ -379,34 +379,70 @@
 
         html += '<div class="options">';
 
-        if (question.type === 'single_choice' || question.type === 'multiple_choice') {
-            const inputType = question.type === 'single_choice' ? 'radio' : 'checkbox';
+        // Все типы с вариантами ответов
+        if (question.answerOptions && question.answerOptions.length > 0) {
+            const inputType = question.type === 'multiple_choice' ? 'checkbox' : 'radio';
             const name = 'question_' + question.id;
+
+            console.log('Question type:', question.type);
+            console.log('Answer options:', question.answerOptions);
 
             question.answerOptions.forEach((option, optIndex) => {
                 const savedAnswer = answers.get(question.id);
-                const isChecked = savedAnswer && savedAnswer.includes(option.text);
+                let isChecked = false;
+
+                if (savedAnswer) {
+                    if (inputType === 'checkbox') {
+                        isChecked = savedAnswer.split(',').includes(option.text);
+                    } else {
+                        isChecked = savedAnswer === option.text;
+                    }
+                }
 
                 html += `
-                        <label class="option ${isChecked ? 'selected' : ''}">
-                            <input type="${inputType}"
-                                   name="${name}"
-                                   value="${escapeHtml(option.text)}"
-                                   ${isChecked ? 'checked' : ''}
-                                   onchange="saveAnswer(${question.id}, '${inputType}')">
-                            <span>${option.orderNum}) ${option.text}</span>
-                        </label>
-                    `;
+                <label class="option ${isChecked ? 'selected' : ''}">
+                    <input type="${inputType}"
+                           name="${name}"
+                           value="${escapeHtml(option.text)}"
+                           ${isChecked ? 'checked' : ''}
+                           onchange="saveAnswer(${question.id}, '${inputType}')">
+                    <span>${option.orderNum || (optIndex + 1)}) ${option.text}</span>
+                </label>
+            `;
             });
-        } else if (question.type === 'fill_gap') {
+        }
+        // Тип fill_gap - текстовое поле
+        else if (question.type === 'fill_gap') {
             const savedAnswer = answers.get(question.id) || '';
             html += `
-                    <input type="text"
-                           class="fill-input"
-                           placeholder="Введите ответ..."
-                           value="${escapeHtml(savedAnswer)}"
-                           onchange="saveTextAnswer(${question.id}, this.value)">
-                `;
+            <input type="text"
+                   class="fill-input"
+                   placeholder="Введите ответ..."
+                   value="${escapeHtml(savedAnswer)}"
+                   onchange="saveTextAnswer(${question.id}, this.value)">
+        `;
+        }
+        // Тип sequence - тоже текстовое поле
+        else if (question.type === 'sequence') {
+            const savedAnswer = answers.get(question.id) || '';
+            html += `
+            <input type="text"
+                   class="fill-input"
+                   placeholder="Введите последовательность (например: C, B, D, A)..."
+                   value="${escapeHtml(savedAnswer)}"
+                   onchange="saveTextAnswer(${question.id}, this.value)">
+        `;
+        }
+        // Другие типы - на всякий случай показываем текстовое поле
+        else {
+            const savedAnswer = answers.get(question.id) || '';
+            html += `
+            <input type="text"
+                   class="fill-input"
+                   placeholder="Введите ответ..."
+                   value="${escapeHtml(savedAnswer)}"
+                   onchange="saveTextAnswer(${question.id}, this.value)">
+        `;
         }
 
         html += '</div></div>';
@@ -420,14 +456,18 @@
             const selected = document.querySelector(`input[name="${name}"]:checked`);
             if (selected) {
                 answers.set(questionId, selected.value);
+                console.log('Saved answer for', questionId, ':', selected.value);
             }
-        } else {
+        } else if (inputType === 'checkbox') {
             const checked = document.querySelectorAll(`input[name="${name}"]:checked`);
             const values = Array.from(checked).map(cb => cb.value);
-            answers.set(questionId, values.join(','));
+            if (values.length > 0) {
+                answers.set(questionId, values.join(','));
+                console.log('Saved answer for', questionId, ':', values.join(','));
+            }
         }
 
-        console.log('Answers:', answers);
+        console.log('Current answers:', answers);
     }
 
     function saveTextAnswer(questionId, value) {
@@ -529,13 +569,13 @@
 
     function getTypeLabel(type) {
         const labels = {
-            'single_choice': 'Один ответ',
-            'multiple_choice': 'Несколько ответов',
-            'fill_gap': 'Ввод ответа',
-            'code_analysis': 'Анализ кода',
-            'sequence': 'Последовательность'
+            'single_choice': '📋 Один ответ',
+            'multiple_choice': '📋 Несколько ответов',
+            'fill_gap': '✍️ Ввод ответа',
+            'code_analysis': '💻 Анализ кода',
+            'sequence': '🔢 Последовательность'
         };
-        return labels[type] || type;
+        return labels[type] || '📝 ' + type;
     }
 
     function getDifficultyLabel(difficulty) {
