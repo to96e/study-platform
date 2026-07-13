@@ -89,6 +89,13 @@ public class TestServiceImpl implements TestService {
                     }
                 }
 
+            } else if ("sequence".equals(question.getType())) {
+                // Для sequence: сравниваем порядок
+                if (question.getExpectedAnswer() != null) {
+                    String expectedOrder = question.getExpectedAnswer().trim();
+                    String userOrder = userResponse.trim();
+                    isCorrect = expectedOrder.equalsIgnoreCase(userOrder);
+                }
             } else {
                 // Для single_choice, code_analysis
                 AnswerOption selectedOption = question.getAnswerOptions().stream()

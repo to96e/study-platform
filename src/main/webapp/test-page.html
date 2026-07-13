@@ -454,6 +454,335 @@
         }
     }
 
+    function renderQuestion(question, savedAnswer) {
+        let html = `
+        <div class="question-card" id="questionCard">
+            <div class="question-number">
+                <span>${getTypeLabel(question.type)} • ${getDifficultyLabel(question.difficulty)}</span>
+                <span class="points-badge">${question.points} балл(ов)</span>
+            </div>
+            <div class="question-text">${question.text}</div>
+    `;
+
+        if (question.codeSnippet) {
+            html += `<div class="code-snippet">${escapeHtml(question.codeSnippet)}</div>`;
+        }
+
+        // Для sequence - особый рендеринг с перетаскиванием
+        if (question.type === 'sequence') {
+            html += renderSequenceQuestion(question, savedAnswer);
+        } else {
+            html += '<div class="options">';
+
+            if (question.answerOptions && question.answerOptions.length > 0) {
+                const inputType = question.type === 'multiple_choice' ? 'checkbox' : 'radio';
+                const name = 'question_' + question.id;
+                const disabled = savedAnswer ? 'disabled' : '';
+
+                question.answerOptions.forEach((option, optIndex) => {
+                    let isChecked = false;
+                    let optionClass = '';
+
+                    if (savedAnswer) {
+                        if (question.type === 'multiple_choice') {
+                            const savedIds = savedAnswer.answer.split(',').map(id => parseInt(id));
+                            isChecked = savedIds.includes(option.id);
+                        } else {
+                            isChecked = savedAnswer.answer === option.text;
+                        }
+
+                        if (option.correct) {
+                            optionClass = 'correct';
+                        } else if (isChecked && !option.correct) {
+                            optionClass = 'incorrect';
+                        }
+                    }
+
+                    html += `
+                    <label class="option ${isChecked ? 'selected' : ''} ${optionClass} ${disabled}">
+                        <input type="${inputType}"
+                               name="${name}"
+                               value="${escapeHtml(option.text)}"
+                               data-option-id="${option.id}"
+                               ${isChecked ? 'checked' : ''}
+                               ${disabled}>
+                        <span>${option.orderNum || (optIndex + 1)}) ${option.text}</span>
+                        <span class="option-icon correct-icon">✓</span>
+                        <span class="option-icon wrong-icon">✗</span>
+                    </label>
+                `;
+                });
+            } else if (question.type === 'fill_gap') {
+                const value = savedAnswer ? savedAnswer.answer : '';
+                const disabled = savedAnswer ? 'disabled' : '';
+                let inputClass = '';
+
+                if (savedAnswer) {
+                    inputClass = savedAnswer.isCorrect ? 'correct' : 'incorrect';
+                }
+
+                html += `
+                <input type="text"
+                       class="fill-input ${inputClass}"
+                       placeholder="Введите ответ..."
+                       value="${escapeHtml(value)}"
+                       ${disabled}
+                       id="textAnswer">
+            `;
+            }
+
+            html += '</div>';
+        }
+
+        // Блок обратной связи
+        if (savedAnswer) {
+            const feedbackClass = savedAnswer.isCorrect ? 'correct' : 'incorrect';
+            const feedbackTitle = savedAnswer.isCorrect ? '✅ Правильно!' : '❌ Неправильно';
+
+            html += `
+            <div class="feedback-box ${feedbackClass} show">
+                <div class="feedback-title">${feedbackTitle}</div>
+                ${savedAnswer.feedback ? `<p>${savedAnswer.feedback}</p>` : ''}
+                <div class="explanation">${question.explanation || 'Пояснение отсутствует'}</div>
+            </div>
+        `;
+        }
+
+        html += '</div>';
+        return html;
+    }
+
+    // Новая функция для рендеринга sequence вопросов
+    function renderSequenceQuestion(question, savedAnswer) {
+        let html = '<div class="sequence-container">';
+        html += '<p style="color: #666; margin-bottom: 10px; font-size: 14px;">Перетащите варианты в правильном порядке:</p>';
+
+        const disabled = savedAnswer ? 'disabled' : '';
+        const items = question.answerOptions || [];
+
+        // Если ответ уже сохранен, показываем порядок из сохраненного ответа
+        let orderedItems = [...items];
+        if (savedAnswer) {
+            const savedOrder = savedAnswer.answer.split(',');
+            orderedItems.sort((a, b) => {
+                const indexA = savedOrder.indexOf(a.text);
+                const indexB = savedOrder.indexOf(b.text);
+                return indexA - indexB;
+            });
+        }
+
+        html += '<ul class="sortable-list" id="sortableList" ' + disabled + '>';
+
+        orderedItems.forEach((item, index) => {
+            let itemClass = '';
+            if (savedAnswer) {
+                const expectedOrder = question.expectedAnswer ? question.expectedAnswer.split(',').map(s => s.trim()) : [];
+                const currentOrder = getCurrentSequenceOrder();
+                // Проверка будет при отправке
+            }
+
+            html += `
+            <li class="sortable-item ${itemClass}"
+                draggable="${!savedAnswer}"
+                data-value="${escapeHtml(item.text)}"
+                data-id="${item.id}">
+                <span class="drag-handle">⋮⋮</span>
+                <span>${item.orderNum || ''}) ${item.text}</span>
+            </li>
+        `;
+        });
+
+        html += '</ul>';
+
+        if (!savedAnswer) {
+            html += '<p style="color: #999; font-size: 12px; margin-top: 10px;">Перетаскивайте элементы для изменения порядка</p>';
+        }
+
+        html += '</div>';
+
+        // Добавляем стили для sequence
+        html += `
+        <style>
+            .sequence-container {
+                margin: 15px 0;
+            }
+            .sortable-list {
+                list-style: none;
+                padding: 0;
+                margin: 0;
+            }
+            .sortable-item {
+                display: flex;
+                align-items: center;
+                padding: 12px 15px;
+                margin: 5px 0;
+                background: white;
+                border: 2px solid #e0e0e0;
+                border-radius: 8px;
+                cursor: grab;
+                transition: all 0.3s;
+                user-select: none;
+            }
+            .sortable-item:hover {
+                border-color: #667eea;
+                background: #f0f0ff;
+            }
+            .sortable-item.dragging {
+                opacity: 0.5;
+                border-color: #667eea;
+                background: #e8e8ff;
+            }
+            .sortable-item.drag-over {
+                border-color: #4caf50;
+                background: #e8f5e9;
+                transform: scale(1.02);
+            }
+            .sortable-item.correct {
+                border-color: #4caf50 !important;
+                background: #e8f5e9 !important;
+            }
+            .sortable-item.incorrect {
+                border-color: #f44336 !important;
+                background: #ffebee !important;
+            }
+            .drag-handle {
+                margin-right: 10px;
+                color: #999;
+                font-size: 20px;
+                cursor: grab;
+            }
+        </style>
+    `;
+
+        // Инициализируем перетаскивание после рендеринга
+        if (!savedAnswer) {
+            setTimeout(() => initDragAndDrop(question), 100);
+        }
+
+        return html;
+    }
+
+    // Инициализация Drag & Drop
+    function initDragAndDrop(question) {
+        const list = document.getElementById('sortableList');
+        if (!list) return;
+
+        const items = list.querySelectorAll('.sortable-item');
+
+        items.forEach(item => {
+            item.addEventListener('dragstart', handleDragStart);
+            item.addEventListener('dragend', handleDragEnd);
+            item.addEventListener('dragover', handleDragOver);
+            item.addEventListener('drop', handleDrop);
+            item.addEventListener('dragenter', handleDragEnter);
+            item.addEventListener('dragleave', handleDragLeave);
+        });
+
+        // Включаем кнопку проверки
+        const checkBtn = document.getElementById('checkBtn');
+        if (checkBtn) {
+            checkBtn.disabled = false;
+        }
+    }
+
+    let draggedItem = null;
+
+    function handleDragStart(e) {
+        draggedItem = this;
+        this.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/html', this.innerHTML);
+    }
+
+    function handleDragEnd(e) {
+        this.classList.remove('dragging');
+
+        // Убираем drag-over со всех элементов
+        document.querySelectorAll('.sortable-item').forEach(item => {
+            item.classList.remove('drag-over');
+        });
+
+        draggedItem = null;
+
+        // Включаем кнопку проверки
+        const checkBtn = document.getElementById('checkBtn');
+        if (checkBtn) {
+            checkBtn.disabled = false;
+        }
+    }
+
+    function handleDragOver(e) {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        return false;
+    }
+
+    function handleDragEnter(e) {
+        this.classList.add('drag-over');
+    }
+
+    function handleDragLeave(e) {
+        this.classList.remove('drag-over');
+    }
+
+    function handleDrop(e) {
+        e.stopPropagation();
+        e.preventDefault();
+
+        if (draggedItem !== this) {
+            const list = document.getElementById('sortableList');
+            const items = Array.from(list.querySelectorAll('.sortable-item'));
+            const fromIndex = items.indexOf(draggedItem);
+            const toIndex = items.indexOf(this);
+
+            if (fromIndex < toIndex) {
+                list.insertBefore(draggedItem, this.nextSibling);
+            } else {
+                list.insertBefore(draggedItem, this);
+            }
+        }
+
+        this.classList.remove('drag-over');
+        return false;
+    }
+
+    // Получение текущего порядка sequence
+    function getCurrentSequenceOrder() {
+        const items = document.querySelectorAll('.sortable-item');
+        const order = Array.from(items).map(item => item.getAttribute('data-value'));
+        console.log('Current sequence order from DOM:', order);
+        return order;
+    }
+
+    // Обновленная функция getCurrentAnswer
+    function getCurrentAnswer(question) {
+        if (question.type === 'fill_gap') {
+            const input = document.getElementById('textAnswer');
+            return input ? input.value.trim() : null;
+        } else if (question.type === 'sequence') {
+            const order = getCurrentSequenceOrder();
+            console.log('Sequence order:', order);
+            return order.join(',');
+        } else if (question.type === 'multiple_choice') {
+            const name = 'question_' + question.id;
+            const checkedInputs = document.querySelectorAll(`input[name="${name}"]:checked`);
+
+            if (checkedInputs.length > 0) {
+                const optionIds = Array.from(checkedInputs).map(cb => cb.getAttribute('data-option-id'));
+                console.log('Multiple choice selected IDs:', optionIds);
+                return optionIds.join(',');
+            }
+            return null;
+        } else {
+            const name = 'question_' + question.id;
+            const selected = document.querySelector(`input[name="${name}"]:checked`);
+            if (selected) {
+                return selected.value.trim();
+            }
+            return null;
+        }
+    }
+
     function showLoading(show) {
         document.getElementById('loading').style.display = show ? 'block' : 'none';
     }
@@ -510,13 +839,18 @@
     function enableCheckButton(question) {
         const checkBtn = document.getElementById('checkBtn');
 
-        if (question.type === 'fill_gap' || question.type === 'sequence') {
+        if (question.type === 'fill_gap') {
             const input = document.querySelector('.fill-input');
             if (input) {
                 input.addEventListener('input', () => {
                     checkBtn.disabled = !input.value.trim();
                 });
+                // Начальное состояние
+                checkBtn.disabled = !input.value.trim();
             }
+        } else if (question.type === 'sequence') {
+            // Для sequence кнопка всегда активна (порядок уже есть)
+            checkBtn.disabled = false;
         } else {
             // Для radio/checkbox
             const inputs = document.querySelectorAll('input[type="radio"], input[type="checkbox"]');
@@ -527,101 +861,48 @@
                     checkBtn.disabled = !checked;
                 });
             });
+            // Начальное состояние
+            const name = 'question_' + question.id;
+            const checked = document.querySelector(`input[name="${name}"]:checked`);
+            checkBtn.disabled = !checked;
         }
     }
 
-    function renderQuestion(question, savedAnswer) {
-        let html = `
-                <div class="question-card" id="questionCard">
-                    <div class="question-number">
-                        <span>${getTypeLabel(question.type)} • ${getDifficultyLabel(question.difficulty)}</span>
-                        <span class="points-badge">${question.points} балл(ов)</span>
-                    </div>
-                    <div class="question-text">${question.text}</div>
-            `;
+    async function getAnswerResult(question, userAnswer) {
+        let isCorrect = false;
+        let feedback = '';
+        let errorType = null;
 
-        if (question.codeSnippet) {
-            html += `<div class="code-snippet">${escapeHtml(question.codeSnippet)}</div>`;
-        }
+        if (question.type === 'sequence') {
+            // Для sequence сравниваем порядок
+            if (question.expectedAnswer) {
+                const expectedOrder = question.expectedAnswer.split(',').map(s => s.trim());
+                const userOrder = userAnswer.split(',').map(s => s.trim());
 
-        html += '<div class="options">';
+                console.log('=== Sequence Check ===');
+                console.log('Expected order:', expectedOrder);
+                console.log('User order:', userOrder);
 
-        if (question.answerOptions && question.answerOptions.length > 0) {
-            const inputType = question.type === 'multiple_choice' ? 'checkbox' : 'radio';
-            const name = 'question_' + question.id;
-            const disabled = savedAnswer ? 'disabled' : '';
+                // Сравниваем порядок (без учета регистра и пробелов)
+                isCorrect = expectedOrder.length === userOrder.length &&
+                    expectedOrder.every((val, index) => val === userOrder[index]);
 
-            question.answerOptions.forEach((option, optIndex) => {
-                let isChecked = false;
-                let optionClass = '';
-
-                if (savedAnswer) {
-                    if (question.type === 'multiple_choice') {
-                        // Для сохраненных ответов проверяем по ID
-                        const savedIds = savedAnswer.answer.split(',').map(id => parseInt(id));
-                        isChecked = savedIds.includes(option.id);
-                    } else {
-                        isChecked = savedAnswer.answer === option.text;
-                    }
-
-                    if (option.correct) {
-                        optionClass = 'correct';
-                    } else if (isChecked && !option.correct) {
-                        optionClass = 'incorrect';
-                    }
+                if (isCorrect) {
+                    feedback = '✅ Правильная последовательность!';
+                } else {
+                    feedback = `❌ Неправильная последовательность. Правильный порядок: ${question.expectedAnswer}`;
                 }
-
-                html += `
-                    <label class="option ${isChecked ? 'selected' : ''} ${optionClass} ${disabled}">
-                        <input type="${inputType}"
-                               name="${name}"
-                               value="${escapeHtml(option.text)}"
-                               data-option-id="${option.id}"
-                               ${isChecked ? 'checked' : ''}
-                               ${disabled}>
-                        <span>${option.orderNum || (optIndex + 1)}) ${option.text}</span>
-                        <span class="option-icon correct-icon">✓</span>
-                        <span class="option-icon wrong-icon">✗</span>
-                    </label>
-                `;
-            });
-        } else if (question.type === 'fill_gap' || question.type === 'sequence') {
-            const value = savedAnswer ? savedAnswer.answer : '';
-            const disabled = savedAnswer ? 'disabled' : '';
-            let inputClass = '';
-
-            if (savedAnswer) {
-                inputClass = savedAnswer.isCorrect ? 'correct' : 'incorrect';
             }
-
-            html += `
-                    <input type="text"
-                           class="fill-input ${inputClass}"
-                           placeholder="${question.type === 'sequence' ? 'Введите последовательность...' : 'Введите ответ...'}"
-                           value="${escapeHtml(value)}"
-                           ${disabled}
-                           id="textAnswer">
-                `;
+        } else if (question.answerOptions && question.answerOptions.length > 0) {
+            // ... остальная логика для других типов
+        } else if (question.expectedAnswer) {
+            // Для fill_gap
+            isCorrect = userAnswer.toLowerCase().trim() === question.expectedAnswer.toLowerCase().trim();
+            feedback = isCorrect ? 'Правильный ответ!' : `Правильный ответ: ${question.expectedAnswer}`;
         }
 
-        html += '</div>';
-
-        // Блок обратной связи
-        if (savedAnswer) {
-            const feedbackClass = savedAnswer.isCorrect ? 'correct' : 'incorrect';
-            const feedbackTitle = savedAnswer.isCorrect ? '✅ Правильно!' : '❌ Неправильно';
-
-            html += `
-                    <div class="feedback-box ${feedbackClass} show">
-                        <div class="feedback-title">${feedbackTitle}</div>
-                        ${savedAnswer.feedback ? `<p>${savedAnswer.feedback}</p>` : ''}
-                        <div class="explanation">${question.explanation || 'Пояснение отсутствует'}</div>
-                    </div>
-                `;
-        }
-
-        html += '</div>';
-        return html;
+        console.log('Final result:', { isCorrect, feedback, errorType });
+        return { isCorrect, feedback, errorType };
     }
 
     async function checkAnswer() {
@@ -633,6 +914,23 @@
         console.log('Question ID:', question.id);
         console.log('User answer:', answer);
         console.log('Answer options:', question.answerOptions);
+
+        if (question.type === 'sequence') {
+            console.log('Sequence items in DOM:');
+            const items = document.querySelectorAll('.sortable-item');
+            items.forEach((item, i) => {
+                console.log(`  ${i}:`, item.getAttribute('data-value'));
+            });
+        }
+
+        if (!answer) {
+            if (question.type === 'sequence') {
+                alert('Произошла ошибка при получении последовательности. Попробуйте обновить страницу.');
+            } else {
+                alert('Выберите вариант ответа');
+            }
+            return;
+        }
 
         if (!answer) {
             alert('Выберите вариант ответа');
