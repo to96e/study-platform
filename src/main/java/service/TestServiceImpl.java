@@ -5,6 +5,7 @@ import repository.TestRepository;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class TestServiceImpl implements TestService {
 
@@ -39,42 +40,73 @@ public class TestServiceImpl implements TestService {
         boolean isCorrect = false;
         String errorType = null;
 
-        // Проверяем ответ в зависимости от типа вопроса
+        System.out.println("=== Checking answer ===");
+        System.out.println("Question ID: " + questionId);
+        System.out.println("Question type: " + question.getType());
+        System.out.println("User response: " + userResponse);
+
         if (question.getAnswerOptions() != null && !question.getAnswerOptions().isEmpty()) {
-            // Для вопросов с вариантами ответов (single_choice, multiple_choice, code_analysis)
-            List<AnswerOption> correctOptions = question.getAnswerOptions().stream()
-                    .filter(AnswerOption::isCorrect)
-                    .toList();
+            if ("multiple_choice".equals(question.getType())) {
+                // Для multiple_choice: userResponse содержит ID через запятую
+                List<Integer> selectedIds = Arrays.stream(userResponse.split(","))
+                        .map(String::trim)
+                        .map(Integer::parseInt)
+                        .collect(Collectors.toList());
 
-            if (question.getType().equals("multiple_choice")) {
-                // Для multiple_choice - проверяем, что выбраны все правильные и только правильные
-                List<String> userAnswers = Arrays.asList(userResponse.split(","));
-                List<String> correctTexts = correctOptions.stream()
-                        .map(AnswerOption::getText)
-                        .toList();
-                isCorrect = userAnswers.size() == correctTexts.size() &&
-                        userAnswers.containsAll(correctTexts);
+                List<AnswerOption> correctOptions = question.getAnswerOptions().stream()
+                        .filter(AnswerOption::isCorrect)
+                        .collect(Collectors.toList());
+
+                List<Integer> correctIds = correctOptions.stream()
+                        .map(AnswerOption::getId)
+                        .collect(Collectors.toList());
+
+                System.out.println("Selected IDs: " + selectedIds);
+                System.out.println("Correct IDs: " + correctIds);
+
+                // Все выбранные - правильные?
+                boolean allSelectedAreCorrect = selectedIds.stream()
+                        .allMatch(id -> correctIds.contains(id));
+
+                // Все правильные выбраны?
+                boolean allCorrectAreSelected = correctIds.stream()
+                        .allMatch(id -> selectedIds.contains(id));
+
+                isCorrect = allSelectedAreCorrect && allCorrectAreSelected;
+
+                if (!isCorrect) {
+                    // Определяем errorType
+                    List<Integer> incorrectSelected = selectedIds.stream()
+                            .filter(id -> !correctIds.contains(id))
+                            .collect(Collectors.toList());
+
+                    if (!incorrectSelected.isEmpty()) {
+                        errorType = question.getAnswerOptions().stream()
+                                .filter(opt -> incorrectSelected.contains(opt.getId()))
+                                .map(AnswerOption::getErrorType)
+                                .findFirst()
+                                .orElse(null);
+                    }
+                }
+
             } else {
-                // Для single_choice и code_analysis - проверяем, что выбран правильный вариант
-                isCorrect = correctOptions.stream()
-                        .anyMatch(opt -> opt.getText().equals(userResponse));
-            }
-
-            // Определяем errorType, если ответ неверный
-            if (!isCorrect) {
-                errorType = question.getAnswerOptions().stream()
-                        .filter(opt -> !opt.isCorrect() && opt.getText().equals(userResponse))
-                        .map(AnswerOption::getErrorType)
+                // Для single_choice, code_analysis
+                AnswerOption selectedOption = question.getAnswerOptions().stream()
+                        .filter(opt -> opt.getText().equals(userResponse))
                         .findFirst()
                         .orElse(null);
+
+                if (selectedOption != null) {
+                    isCorrect = selectedOption.isCorrect();
+                    errorType = selectedOption.getErrorType();
+                }
             }
         } else if (question.getExpectedAnswer() != null) {
-            // Для fill_gap и sequence
+            // Для fill_gap, sequence
             isCorrect = userResponse.trim().equalsIgnoreCase(question.getExpectedAnswer().trim());
         }
 
-        System.out.println("Question " + questionId + ": userResponse=" + userResponse +
-                ", isCorrect=" + isCorrect + ", errorType=" + errorType);
+        System.out.println("isCorrect: " + isCorrect);
 
         UserAnswer userAnswer = new UserAnswer();
         userAnswer.setAttemptId(attemptId);
