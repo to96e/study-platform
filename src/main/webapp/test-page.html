@@ -677,7 +677,7 @@
                 const expected = question.expectedAnswer.split(',').map(s => s.trim());
                 const user = userAnswer.split(',').map(s => s.trim());
                 isCorrect = expected.length === user.length && expected.every((v, i) => v === user[i]);
-                feedback = isCorrect ? '✅ Правильная последовательность!' : `❌ Ожидался порядок: ${question.expectedAnswer}`;
+                feedback = isCorrect ? '' : `Ожидался порядок: ${question.expectedAnswer}`;
             }
         }
         else if (question.type === 'multiple_choice') {

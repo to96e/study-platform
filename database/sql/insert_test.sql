@@ -1,24 +1,24 @@
 -- ============================================================
--- СКРИПТ ВСТАВКИ ТЕСТОВ ПО ТЕМЕ 25: "Модификаторы"
+-- СКРИПТ ВСТАВКИ ТЕСТОВ ПО ТЕМЕ 49: "LinkedList"
 -- ============================================================
 
 -- ============================================================
--- ТЕСТ 1: Модификаторы доступа
+-- ТЕСТ 1: Основы LinkedList, внутреннее устройство, методы
 -- ============================================================
 INSERT INTO tests (topic_id, title, description, order_num)
-VALUES (25,
-        'Модификаторы доступа',
-        'Проверка понимания private, package-private, protected, public и их области видимости.',
+VALUES (49,
+        'Основы LinkedList, внутреннее устройство, методы',
+        'Проверка базового понимания структуры двусвязного списка, методов List/Deque и временной сложности.',
         1);
 
 -- Вопрос 1 (single_choice, basic)
 INSERT INTO questions (test_id, type, difficulty, text, code_snippet, explanation, order_num, points)
 SELECT t.id, 'single_choice', 'basic',
-       'Какой модификатор доступа в Java используется по умолчанию, если не указан явно?',
+       'На какой структуре данных основан `LinkedList`?',
        NULL,
-       'Отсутствие модификатора означает package-private — доступен только внутри своего пакета.',
+       'Двусвязный список: каждый узел хранит ссылки на prev и next.',
        1, 1
-FROM tests t WHERE t.topic_id = 25 AND t.order_num = 1;
+FROM tests t WHERE t.topic_id = 49 AND t.order_num = 1;
 
 INSERT INTO answer_options (question_id, text, is_correct, feedback, error_type, order_num)
 SELECT q.id, opt.text, opt.is_correct, opt.feedback, opt.error_type, opt.order_num
@@ -26,21 +26,43 @@ FROM questions q
          JOIN tests t ON q.test_id = t.id
          CROSS JOIN (
     VALUES
-        ('`private`', false, '`private` — самый строгий модификатор, доступ только внутри класса.', 'default_access_modifier', 'A'),
-        ('`public`', false, '`public` открывает доступ всем.', 'default_access_modifier', 'B'),
-        ('package-private (без модификатора)', true, 'Верно. Если модификатор не указан, класс/метод/поле доступны только внутри своего пакета.', NULL, 'C'),
-        ('`protected`', false, '`protected` открывает доступ подклассам, даже в других пакетах.', 'default_access_modifier', 'D')
+        ('Динамический массив.', false, 'Массив — ArrayList.', 'linkedlist_structure', 'A'),
+        ('Двусвязный список.', true, 'Верно. Узлы Node с prev/next.', NULL, 'B'),
+        ('Хеш-таблица.', false, 'Хеш-таблица — HashMap.', NULL, 'C'),
+        ('Бинарное дерево.', false, 'Дерево — TreeMap/TreeSet.', NULL, 'D')
 ) AS opt(text, is_correct, feedback, error_type, order_num)
-WHERE t.topic_id = 25 AND t.order_num = 1 AND q.order_num = 1;
+WHERE t.topic_id = 49 AND t.order_num = 1 AND q.order_num = 1;
 
--- Вопрос 2 (multiple_choice, basic)
+-- Вопрос 2 (single_choice, basic)
+INSERT INTO questions (test_id, type, difficulty, text, code_snippet, explanation, order_num, points)
+SELECT t.id, 'single_choice', 'basic',
+       'Какая временная сложность `get(index)` в LinkedList?',
+       NULL,
+       'Требуется пройти от начала или конца — O(n).',
+       2, 1
+FROM tests t WHERE t.topic_id = 49 AND t.order_num = 1;
+
+INSERT INTO answer_options (question_id, text, is_correct, feedback, error_type, order_num)
+SELECT q.id, opt.text, opt.is_correct, opt.feedback, opt.error_type, opt.order_num
+FROM questions q
+         JOIN tests t ON q.test_id = t.id
+         CROSS JOIN (
+    VALUES
+        ('O(1)', false, 'O(1) — у ArrayList.', 'linkedlist_get', 'A'),
+        ('O(n)', true, 'Верно. Проход от first или last.', NULL, 'B'),
+        ('O(log n)', false, 'Нет бинарного поиска.', NULL, 'C'),
+        ('O(n^2)', false, 'Не квадратичная.', NULL, 'D')
+) AS opt(text, is_correct, feedback, error_type, order_num)
+WHERE t.topic_id = 49 AND t.order_num = 1 AND q.order_num = 2;
+
+-- Вопрос 3 (multiple_choice, basic)
 INSERT INTO questions (test_id, type, difficulty, text, code_snippet, explanation, order_num, points)
 SELECT t.id, 'multiple_choice', 'basic',
-       'Какие модификаторы доступа разрешают доступ к члену класса из другого класса в том же пакете? (Выберите 3)',
+       'Какие интерфейсы реализует `LinkedList`? (Выберите 2)',
        NULL,
-       'Внутри пакета доступны члены с модификаторами `public`, `protected` и package-private (без модификатора). `private` — нет.',
-       2, 1
-FROM tests t WHERE t.topic_id = 25 AND t.order_num = 1;
+       'List и Deque.',
+       3, 1
+FROM tests t WHERE t.topic_id = 49 AND t.order_num = 1;
 
 INSERT INTO answer_options (question_id, text, is_correct, feedback, error_type, order_num)
 SELECT q.id, opt.text, opt.is_correct, opt.feedback, opt.error_type, opt.order_num
@@ -48,43 +70,21 @@ FROM questions q
          JOIN tests t ON q.test_id = t.id
          CROSS JOIN (
     VALUES
-        ('`private`', false, '`private` виден только внутри своего класса, даже в том же пакете.', 'private_package_access', 'A'),
-        ('package-private (без модификатора)', true, 'Верно. Доступен всему пакету.', NULL, 'B'),
-        ('`protected`', true, 'Верно. `protected` включает package-private доступ.', NULL, 'C'),
-        ('`public`', true, 'Верно. `public` виден всем.', NULL, 'D')
+        ('`List`', true, 'Верно.', NULL, 'A'),
+        ('`Deque`', true, 'Верно. С Java 6.', NULL, 'B'),
+        ('`Set`', false, 'Set — для уникальных элементов.', 'linkedlist_interfaces', 'C'),
+        ('`Map`', false, 'Map — для пар ключ-значение.', NULL, 'D')
 ) AS opt(text, is_correct, feedback, error_type, order_num)
-WHERE t.topic_id = 25 AND t.order_num = 1 AND q.order_num = 2;
+WHERE t.topic_id = 49 AND t.order_num = 1 AND q.order_num = 3;
 
--- Вопрос 3 (code_analysis, applied)
+-- Вопрос 4 (code_analysis, applied)
 INSERT INTO questions (test_id, type, difficulty, text, code_snippet, explanation, order_num, points)
 SELECT t.id, 'code_analysis', 'applied',
-       'Что произойдёт при компиляции этого кода?',
-       E'// Файл: pkg1/Parent.java\npackage pkg1;\npublic class Parent {\n    private int a = 1;\n    int b = 2;\n    protected int c = 3;\n    public int d = 4;\n}\n\n// Файл: pkg2/Child.java\npackage pkg2;\nimport pkg1.Parent;\n\nclass Child extends Parent {\n    void test() {\n        System.out.println(a);\n        System.out.println(b);\n        System.out.println(c);\n        System.out.println(d);\n    }\n}',
-    'Поле `a` — private (доступа нет), `b` — package-private (другой пакет, доступа нет), `c` — protected (доступен через наследование), `d` — public (доступен).',
-       3, 1
-FROM tests t WHERE t.topic_id = 25 AND t.order_num = 1;
-
-INSERT INTO answer_options (question_id, text, is_correct, feedback, error_type, order_num)
-SELECT q.id, opt.text, opt.is_correct, opt.feedback, opt.error_type, opt.order_num
-FROM questions q
-         JOIN tests t ON q.test_id = t.id
-         CROSS JOIN (
-    VALUES
-        ('Ошибка компиляции на строках с `a` и `b`. `c` и `d` выведутся корректно.', true, 'Верно. `a` — private, `b` — package-private (другой пакет). `c` доступен в подклассе, `d` — public.', 'protected_subclass_access', 'A'),
-        ('Ошибка компиляции на строке с `a`. `b`, `c`, `d` выведутся корректно.', false, '`b` имеет package-private доступ и не виден из другого пакета, даже в подклассе.', 'package_private_other_package', 'B'),
-        ('Все 4 строки скомпилируются и выведут значения.', false, '`a` и `b` не видны из другого пакета.', NULL, 'C'),
-        ('Ошибка компиляции на всех строках, так как `Child` в другом пакете.', false, '`c` и `d` доступны.', NULL, 'D')
-) AS opt(text, is_correct, feedback, error_type, order_num)
-WHERE t.topic_id = 25 AND t.order_num = 1 AND q.order_num = 3;
-
--- Вопрос 4 (single_choice, applied)
-INSERT INTO questions (test_id, type, difficulty, text, code_snippet, explanation, order_num, points)
-SELECT t.id, 'single_choice', 'applied',
-       'Можно ли обратиться к `protected` полю объекта из другого пакета, если класс не является подклассом?',
-       NULL,
-       '`protected` в другом пакете доступен только через наследование, и только внутри кода подкласса.',
+       'Что делает метод `push()` в LinkedList?',
+       E'LinkedList<String> list = new LinkedList<>();\nlist.push("A");\nlist.push("B");\nSystem.out.println(list);',
+    '`push()` — аналог `addFirst()` (LIFO). Результат: [B, A].',
        4, 1
-FROM tests t WHERE t.topic_id = 25 AND t.order_num = 1;
+FROM tests t WHERE t.topic_id = 49 AND t.order_num = 1;
 
 INSERT INTO answer_options (question_id, text, is_correct, feedback, error_type, order_num)
 SELECT q.id, opt.text, opt.is_correct, opt.feedback, opt.error_type, opt.order_num
@@ -92,21 +92,21 @@ FROM questions q
          JOIN tests t ON q.test_id = t.id
          CROSS JOIN (
     VALUES
-        ('Да, protected виден всем классам в других пакетах.', false, '`protected` не эквивалентен `public`.', 'protected_vs_public', 'A'),
-        ('Нет, protected в другом пакете доступен только подклассам.', true, 'Верно. `protected` = package-private + доступ подклассам.', NULL, 'B'),
-        ('Да, если класс находится в подпакете.', false, 'Java не рассматривает подпакеты как часть пакета. `com.example` и `com.example.sub` — разные пакеты.', 'subpackage_access_myth', 'C'),
-        ('Нет, protected эквивалентен private.', false, '`protected` шире, чем `private`.', NULL, 'D')
+        ('Добавляет в конец списка.', false, 'Это `add()` или `offer()`.', 'linkedlist_push', 'A'),
+        ('Добавляет в начало списка (LIFO).', true, 'Верно. Эквивалент `addFirst()`.', NULL, 'B'),
+        ('Удаляет первый элемент.', false, 'Это `pop()`.', NULL, 'C'),
+        ('Возвращает первый элемент без удаления.', false, 'Это `peek()`.', NULL, 'D')
 ) AS opt(text, is_correct, feedback, error_type, order_num)
-WHERE t.topic_id = 25 AND t.order_num = 1 AND q.order_num = 4;
+WHERE t.topic_id = 49 AND t.order_num = 1 AND q.order_num = 4;
 
 -- Вопрос 5 (single_choice, basic)
 INSERT INTO questions (test_id, type, difficulty, text, code_snippet, explanation, order_num, points)
 SELECT t.id, 'single_choice', 'basic',
-       'Какой модификатор доступа самый строгий (наиболее ограничивающий)?',
+       'Чем `poll()` отличается от `remove()` в LinkedList?',
        NULL,
-       '`private` ограничивает доступ только своим классом.',
+       '`poll()` возвращает null для пустого списка; `remove()` бросает исключение.',
        5, 1
-FROM tests t WHERE t.topic_id = 25 AND t.order_num = 1;
+FROM tests t WHERE t.topic_id = 49 AND t.order_num = 1;
 
 INSERT INTO answer_options (question_id, text, is_correct, feedback, error_type, order_num)
 SELECT q.id, opt.text, opt.is_correct, opt.feedback, opt.error_type, opt.order_num
@@ -114,30 +114,74 @@ FROM questions q
          JOIN tests t ON q.test_id = t.id
          CROSS JOIN (
     VALUES
-        ('`private`', true, 'Верно. Доступен только внутри объявляющего класса.', NULL, 'A'),
-        ('package-private', false, 'Доступен всему пакету — шире, чем `private`.', 'private_vs_default', 'B'),
-        ('`protected`', false, 'Доступен пакету и подклассам — ещё шире.', NULL, 'C'),
-        ('`public`', false, 'Самый открытый модификатор.', NULL, 'D')
+        ('Ничем, оба удаляют первый элемент.', false, 'Поведение при пустом списке разное.', 'poll_vs_remove', 'A'),
+        ('`poll()` возвращает null если пуст, `remove()` — исключение.', true, 'Верно. `NoSuchElementException`.', NULL, 'B'),
+        ('`remove()` удаляет последний элемент.', false, 'Это `removeLast()`.', NULL, 'C'),
+        ('`poll()` работает только с очередью.', false, 'LinkedList реализует Deque.', NULL, 'D')
 ) AS opt(text, is_correct, feedback, error_type, order_num)
-WHERE t.topic_id = 25 AND t.order_num = 1 AND q.order_num = 5;
+WHERE t.topic_id = 49 AND t.order_num = 1 AND q.order_num = 5;
 
--- Вопрос 6 (fill_gap, basic)
+-- Вопрос 6 (single_choice, applied)
+INSERT INTO questions (test_id, type, difficulty, text, code_snippet, explanation, order_num, points)
+SELECT t.id, 'single_choice', 'applied',
+       'Какая временная сложность `addFirst()` и `addLast()`?',
+       NULL,
+       'Прямой доступ к first/last — O(1).',
+       6, 1
+FROM tests t WHERE t.topic_id = 49 AND t.order_num = 1;
+
+INSERT INTO answer_options (question_id, text, is_correct, feedback, error_type, order_num)
+SELECT q.id, opt.text, opt.is_correct, opt.feedback, opt.error_type, opt.order_num
+FROM questions q
+         JOIN tests t ON q.test_id = t.id
+         CROSS JOIN (
+    VALUES
+        ('O(n)', false, 'Поиск не нужен.', 'linkedlist_add_first', 'A'),
+        ('O(1)', true, 'Верно. Прямые ссылки first/last.', NULL, 'B'),
+        ('O(log n)', false, 'Не логарифмическая.', NULL, 'C'),
+        ('Амортизированное O(1)', false, 'У LinkedList нет расширений.', NULL, 'D')
+) AS opt(text, is_correct, feedback, error_type, order_num)
+WHERE t.topic_id = 49 AND t.order_num = 1 AND q.order_num = 6;
+
+-- Вопрос 7 (fill_gap, basic)
 INSERT INTO questions (test_id, type, difficulty, text, code_snippet, explanation, order_num, points, expected_answer)
 SELECT t.id, 'fill_gap', 'basic',
-       'Какой модификатор доступа позволяет наследовать член класса в подклассе, находящемся в другом пакете? Заполните пропуск.',
-       E'public class Parent {\n    ????? int value = 10;\n}\n\n// В другом пакете:\nclass Child extends Parent {\n    void print() { System.out.println(value); } // OK\n}',
-    '`protected` разрешает доступ подклассам, даже если они в другом пакете.',
-       6, 1, 'protected'
-FROM tests t WHERE t.topic_id = 25 AND t.order_num = 1;
+       'Какой метод возвращает итератор, обходящий LinkedList с конца? Заполните пропуск.',
+       E'Iterator<String> it = list.???????????();',
+    '`descendingIterator()` — обходит список в обратном порядке.',
+       7, 1, 'descendingIterator'
+FROM tests t WHERE t.topic_id = 49 AND t.order_num = 1;
 
--- Вопрос 7 (sequence, basic)
+-- Вопрос 8 (multiple_choice, applied)
+INSERT INTO questions (test_id, type, difficulty, text, code_snippet, explanation, order_num, points)
+SELECT t.id, 'multiple_choice', 'applied',
+       'Какие утверждения о памяти LinkedList верны? (Выберите 2)',
+       NULL,
+       'Узлы разбросаны по куче (cache unfriendly). Каждый узел хранит prev/next.',
+       8, 1
+FROM tests t WHERE t.topic_id = 49 AND t.order_num = 1;
+
+INSERT INTO answer_options (question_id, text, is_correct, feedback, error_type, order_num)
+SELECT q.id, opt.text, opt.is_correct, opt.feedback, opt.error_type, opt.order_num
+FROM questions q
+         JOIN tests t ON q.test_id = t.id
+         CROSS JOIN (
+    VALUES
+        ('Каждый узел хранит ссылки на prev и next.', true, 'Верно. Дополнительные затраты.', NULL, 'A'),
+        ('Элементы лежат в непрерывной памяти.', false, 'Это ArrayList.', 'linkedlist_memory', 'B'),
+        ('Памяти на элемент тратится больше, чем в ArrayList.', true, 'Верно. 2 ссылки + объект узла.', NULL, 'C'),
+        ('LinkedList не хранит size.', false, 'Хранит `transient int size`.', NULL, 'D')
+) AS opt(text, is_correct, feedback, error_type, order_num)
+WHERE t.topic_id = 49 AND t.order_num = 1 AND q.order_num = 8;
+
+-- Вопрос 9 (sequence, basic)
 INSERT INTO questions (test_id, type, difficulty, text, code_snippet, explanation, order_num, points, expected_answer)
 SELECT t.id, 'sequence', 'basic',
-       'Расположите модификаторы доступа по возрастанию видимости: от самого строгого к самому открытому.',
+       'Расставьте шаги вставки узла в начало LinkedList.',
        NULL,
-       'Порядок: `private` → package-private → `protected` → `public`.',
-       7, 1, 'C, B, D, A'
-FROM tests t WHERE t.topic_id = 25 AND t.order_num = 1;
+       'Создать Node → установить prev/next → обновить first.',
+       9, 1, 'C, B, A'
+FROM tests t WHERE t.topic_id = 49 AND t.order_num = 1;
 
 INSERT INTO answer_options (question_id, text, is_correct, feedback, order_num)
 SELECT q.id, opt.text, opt.is_correct, opt.feedback, opt.order_num
@@ -145,65 +189,20 @@ FROM questions q
          JOIN tests t ON q.test_id = t.id
          CROSS JOIN (
     VALUES
-        ('A) `public`', true, 'Виден всем.', 'A'),
-        ('B) package-private', true, 'Виден внутри пакета.', 'B'),
-        ('C) `private`', true, 'Виден только внутри класса.', 'C'),
-        ('D) `protected`', true, 'Виден внутри пакета и подклассам.', 'D')
+        ('A) Обновить ссылку `first` на новый узел.', true, 'Третий шаг.', 'A'),
+        ('B) Установить `newNode.next = oldFirst`, `oldFirst.prev = newNode`.', true, 'Второй шаг.', 'B'),
+        ('C) Создать новый узел `newNode` с item.', true, 'Первый шаг.', 'C')
 ) AS opt(text, is_correct, feedback, order_num)
-WHERE t.topic_id = 25 AND t.order_num = 1 AND q.order_num = 7;
+WHERE t.topic_id = 49 AND t.order_num = 1 AND q.order_num = 9;
 
--- Вопрос 8 (single_choice, basic)
+-- Вопрос 10 (single_choice, applied)
 INSERT INTO questions (test_id, type, difficulty, text, code_snippet, explanation, order_num, points)
-SELECT t.id, 'single_choice', 'basic',
-       'Может ли класс верхнего уровня быть `private`?',
+SELECT t.id, 'single_choice', 'applied',
+       'Почему цикл `for (int i=0; i<list.size(); i++) list.get(i)` медленный для LinkedList?',
        NULL,
-       'Топ-уровневый класс может быть только `public` или package-private. `private` и `protected` — только для вложенных классов.',
-       8, 1
-FROM tests t WHERE t.topic_id = 25 AND t.order_num = 1;
-
-INSERT INTO answer_options (question_id, text, is_correct, feedback, error_type, order_num)
-SELECT q.id, opt.text, opt.is_correct, opt.feedback, opt.error_type, opt.order_num
-FROM questions q
-         JOIN tests t ON q.test_id = t.id
-         CROSS JOIN (
-    VALUES
-        ('Да, если он находится в отдельном файле.', false, 'Java не разрешает `private` для классов верхнего уровня.', 'top_level_class_modifiers', 'A'),
-        ('Нет, класс верхнего уровня может быть только `public` или package-private.', true, 'Верно. `private` и `protected` допустимы только для вложенных классов.', NULL, 'B'),
-        ('Да, `private class` допустим.', false, 'Компилятор выдаст ошибку: `modifier private not allowed here`.', 'top_level_class_modifiers', 'C'),
-        ('Только если класс объявлен как `static`.', false, '`static` для top-level класса тоже не имеет смысла.', NULL, 'D')
-) AS opt(text, is_correct, feedback, error_type, order_num)
-WHERE t.topic_id = 25 AND t.order_num = 1 AND q.order_num = 8;
-
--- Вопрос 9 (multiple_choice, applied)
-INSERT INTO questions (test_id, type, difficulty, text, code_snippet, explanation, order_num, points)
-SELECT t.id, 'multiple_choice', 'applied',
-       'В каком случае `private` конструктор имеет смысл? (Выберите 2)',
-       NULL,
-       '`private` конструктор используется в паттернах Singleton, Factory Method и для утилитарных классов.',
-       9, 1
-FROM tests t WHERE t.topic_id = 25 AND t.order_num = 1;
-
-INSERT INTO answer_options (question_id, text, is_correct, feedback, error_type, order_num)
-SELECT q.id, opt.text, opt.is_correct, opt.feedback, opt.error_type, opt.order_num
-FROM questions q
-         JOIN tests t ON q.test_id = t.id
-         CROSS JOIN (
-    VALUES
-        ('Паттерн Singleton, чтобы контролировать создание экземпляра.', true, 'Верно. Приватный конструктор не даёт создать объект извне.', NULL, 'A'),
-        ('Для обычного класса, чтобы его нельзя было наследовать.', false, 'Для запрета наследования используется `final class`, а не `private` конструктор.', 'private_constructor_inheritance', 'B'),
-        ('Утилитарный класс, содержащий только статические методы.', true, 'Верно. `private` конструктор предотвращает бессмысленное создание экземпляра.', NULL, 'C'),
-        ('Чтобы сделать конструктор доступным только подклассам.', false, '`private` закрывает доступ всем, включая подклассы.', 'private_constructor_subclass', 'D')
-) AS opt(text, is_correct, feedback, error_type, order_num)
-WHERE t.topic_id = 25 AND t.order_num = 1 AND q.order_num = 9;
-
--- Вопрос 10 (code_analysis, analytical)
-INSERT INTO questions (test_id, type, difficulty, text, code_snippet, explanation, order_num, points)
-SELECT t.id, 'code_analysis', 'analytical',
-       'Скомпилируется ли этот код? Если да, что выведет?',
-       E'package pkg1;\npublic class Parent {\n    protected int value = 10;\n}\n\npackage pkg2;\nimport pkg1.Parent;\n\npublic class Main {\n    public static void main(String[] args) {\n        Parent p = new Parent();\n        System.out.println(p.value);\n    }\n}',
-    '`protected` поле недоступно через ссылку на объект из класса в другом пакете, если класс не является подклассом. `Main` — не подкласс `Parent`.',
+       'Каждый `get(i)` начинает обход сначала — O(n^2) в сумме.',
        10, 1
-FROM tests t WHERE t.topic_id = 25 AND t.order_num = 1;
+FROM tests t WHERE t.topic_id = 49 AND t.order_num = 1;
 
 INSERT INTO answer_options (question_id, text, is_correct, feedback, error_type, order_num)
 SELECT q.id, opt.text, opt.is_correct, opt.feedback, opt.error_type, opt.order_num
@@ -211,31 +210,31 @@ FROM questions q
          JOIN tests t ON q.test_id = t.id
          CROSS JOIN (
     VALUES
-        ('Скомпилируется и выведет "10".', false, '`protected` не даёт доступ через ссылку в неподклассе из другого пакета.', 'protected_access_through_reference', 'A'),
-        ('Ошибка компиляции: `value` имеет protected доступ в `Parent`.', true, 'Верно. `Main` не подкласс `Parent`, поэтому доступ к `p.value` запрещён.', 'protected_access_through_reference', 'B'),
-        ('Ошибка выполнения: `IllegalAccessError`.', false, 'Ошибка обнаруживается на этапе компиляции.', NULL, 'C'),
-        ('Скомпилируется, но выведет "0".', false, 'Поле `value` инициализировано значением 10, но доступ запрещён.', NULL, 'D')
+        ('`size()` вызывается на каждой итерации.', false, 'Это тоже, но главное — `get()` O(n).', 'linkedlist_for_loop', 'A'),
+        ('Каждый `get(i)` проходит список заново — O(n^2).', true, 'Верно. Используйте for-each.', NULL, 'B'),
+        ('LinkedList не поддерживает доступ по индексу.', false, 'Поддерживает, но медленно.', NULL, 'C'),
+        ('`get()` выбрасывает исключение.', false, 'Не выбрасывает.', NULL, 'D')
 ) AS opt(text, is_correct, feedback, error_type, order_num)
-WHERE t.topic_id = 25 AND t.order_num = 1 AND q.order_num = 10;
+WHERE t.topic_id = 49 AND t.order_num = 1 AND q.order_num = 10;
 
 
 -- ============================================================
--- ТЕСТ 2: Non-access модификаторы и комбинации
+-- ТЕСТ 2: Deque методы, ListIterator, сравнение с ArrayList
 -- ============================================================
 INSERT INTO tests (topic_id, title, description, order_num)
-VALUES (25,
-        'Non-access модификаторы и комбинации',
-        'Проверка понимания static, final, abstract, synchronized, volatile, transient и допустимых комбинаций модификаторов.',
+VALUES (49,
+        'Deque методы, ListIterator, сравнение с ArrayList',
+        'Проверка понимания использования LinkedList как очереди/стека, ListIterator и выбора между LinkedList и ArrayList.',
         2);
 
 -- Вопрос 1 (single_choice, basic)
 INSERT INTO questions (test_id, type, difficulty, text, code_snippet, explanation, order_num, points)
 SELECT t.id, 'single_choice', 'basic',
-       'Что означает модификатор `static` для метода?',
+       'Какой метод удаляет и возвращает последний элемент (без исключения)?',
        NULL,
-       '`static` метод принадлежит классу, а не экземпляру. Его можно вызывать без создания объекта.',
+       '`pollLast()` — возвращает null, если список пуст.',
        1, 1
-FROM tests t WHERE t.topic_id = 25 AND t.order_num = 2;
+FROM tests t WHERE t.topic_id = 49 AND t.order_num = 2;
 
 INSERT INTO answer_options (question_id, text, is_correct, feedback, error_type, order_num)
 SELECT q.id, opt.text, opt.is_correct, opt.feedback, opt.error_type, opt.order_num
@@ -243,65 +242,21 @@ FROM questions q
          JOIN tests t ON q.test_id = t.id
          CROSS JOIN (
     VALUES
-        ('Метод нельзя переопределить в подклассе.', false, 'Это поведение `final`, а не `static`.', 'static_vs_final', 'A'),
-        ('Метод принадлежит классу, а не экземпляру.', true, 'Верно. Вызывается через `ClassName.method()`.', NULL, 'B'),
-        ('Метод может обращаться только к статическим полям.', false, 'Это ограничение static-методов, но не определение.', 'static_method_restriction', 'C'),
-        ('Метод доступен без модификатора доступа.', false, '`static` не влияет на видимость.', NULL, 'D')
+        ('`removeLast()`', false, 'Бросает исключение при пустом.', 'polllast_vs_removelast', 'A'),
+        ('`pollLast()`', true, 'Верно. Возвращает null, если пуст.', NULL, 'B'),
+        ('`getLast()`', false, 'Не удаляет.', NULL, 'C'),
+        ('`peekLast()`', false, 'Не удаляет.', NULL, 'D')
 ) AS opt(text, is_correct, feedback, error_type, order_num)
-WHERE t.topic_id = 25 AND t.order_num = 2 AND q.order_num = 1;
+WHERE t.topic_id = 49 AND t.order_num = 2 AND q.order_num = 1;
 
--- Вопрос 2 (multiple_choice, applied)
-INSERT INTO questions (test_id, type, difficulty, text, code_snippet, explanation, order_num, points)
-SELECT t.id, 'multiple_choice', 'applied',
-       'Какие комбинации модификаторов НЕДОПУСТИМЫ в Java? (Выберите 2)',
-       NULL,
-       '`abstract final` — противоречие (нельзя переопределить абстрактный метод). `volatile final` — поле не может быть одновременно неизменяемым и изменяемым из разных потоков.',
-       2, 1
-FROM tests t WHERE t.topic_id = 25 AND t.order_num = 2;
-
-INSERT INTO answer_options (question_id, text, is_correct, feedback, error_type, order_num)
-SELECT q.id, opt.text, opt.is_correct, opt.feedback, opt.error_type, opt.order_num
-FROM questions q
-         JOIN tests t ON q.test_id = t.id
-         CROSS JOIN (
-    VALUES
-        ('`public static`', false, 'Допустимо: статическая константа или утилитный метод.', NULL, 'A'),
-        ('`abstract final`', true, 'Верно (недопустимо). `abstract` требует переопределения, `final` запрещает.', 'abstract_final_conflict', 'B'),
-        ('`private static`', false, 'Допустимо: внутренний статический утилитный метод.', NULL, 'C'),
-        ('`volatile final`', true, 'Верно (недопустимо). `final` — значение не меняется, `volatile` — для изменяемых полей.', 'volatile_final_conflict', 'D')
-) AS opt(text, is_correct, feedback, error_type, order_num)
-WHERE t.topic_id = 25 AND t.order_num = 2 AND q.order_num = 2;
-
--- Вопрос 3 (single_choice, basic)
-INSERT INTO questions (test_id, type, difficulty, text, code_snippet, explanation, order_num, points)
-SELECT t.id, 'single_choice', 'basic',
-       'Какой модификатор делает поле не сохраняемым при сериализации?',
-       NULL,
-       '`transient` указывает JVM игнорировать поле при стандартной сериализации объекта.',
-       3, 1
-FROM tests t WHERE t.topic_id = 25 AND t.order_num = 2;
-
-INSERT INTO answer_options (question_id, text, is_correct, feedback, error_type, order_num)
-SELECT q.id, opt.text, opt.is_correct, opt.feedback, opt.error_type, opt.order_num
-FROM questions q
-         JOIN tests t ON q.test_id = t.id
-         CROSS JOIN (
-    VALUES
-        ('`volatile`', false, '`volatile` управляет видимостью между потоками, не сериализацией.', 'transient_vs_volatile', 'A'),
-        ('`transient`', true, 'Верно. Поле с `transient` не участвует в стандартной сериализации.', NULL, 'B'),
-        ('`static`', false, '`static` поля тоже не сериализуются, но по другой причине — они принадлежат классу.', 'transient_vs_static_serialization', 'C'),
-        ('`final`', false, '`final` поля сериализуются наравне с обычными.', NULL, 'D')
-) AS opt(text, is_correct, feedback, error_type, order_num)
-WHERE t.topic_id = 25 AND t.order_num = 2 AND q.order_num = 3;
-
--- Вопрос 4 (code_analysis, applied)
+-- Вопрос 2 (code_analysis, applied)
 INSERT INTO questions (test_id, type, difficulty, text, code_snippet, explanation, order_num, points)
 SELECT t.id, 'code_analysis', 'applied',
-       'Скомпилируется ли этот код?',
-       E'abstract class Animal {\n    abstract final void sound();\n}',
-    '`abstract` и `final` — несовместимые модификаторы. `abstract` требует переопределения, `final` запрещает.',
-       4, 1
-FROM tests t WHERE t.topic_id = 25 AND t.order_num = 2;
+       'Что делает этот код?',
+       E'LinkedList<String> list = new LinkedList<>();\nlist.add("A"); list.add("B"); list.add("C");\nSystem.out.println(list.pollFirst());\nSystem.out.println(list.pollLast());',
+    'Удаляет и возвращает первый ("A") и последний ("C").',
+       2, 1
+FROM tests t WHERE t.topic_id = 49 AND t.order_num = 2;
 
 INSERT INTO answer_options (question_id, text, is_correct, feedback, error_type, order_num)
 SELECT q.id, opt.text, opt.is_correct, opt.feedback, opt.error_type, opt.order_num
@@ -309,21 +264,74 @@ FROM questions q
          JOIN tests t ON q.test_id = t.id
          CROSS JOIN (
     VALUES
-        ('Да, метод должен быть переопределён как `final`.', false, 'Переопределённый метод не может быть `final` для абстрактного предка.', 'abstract_final_method', 'A'),
-        ('Да, но метод не может иметь тело.', false, 'Абстрактный метод и так не может иметь тело, но проблема в комбинации `abstract final`.', NULL, 'B'),
-        ('Нет, ошибка компиляции: недопустимая комбинация `abstract` и `final`.', true, 'Верно. Компилятор запрещает `abstract final`.', 'abstract_final_method', 'C'),
-        ('Нет, потому что класс не может быть `abstract`.', false, 'Класс объявлен корректно. Ошибка именно в методе.', NULL, 'D')
+        ('A и C', true, 'Верно. Остаётся [B].', NULL, 'A'),
+        ('A и B', false, '`pollLast()` — последний элемент.', 'poll_first_last', 'B'),
+        ('C и A', false, 'Порядок не такой.', NULL, 'C'),
+        ('B и C', false, 'Первый — A.', NULL, 'D')
 ) AS opt(text, is_correct, feedback, error_type, order_num)
-WHERE t.topic_id = 25 AND t.order_num = 2 AND q.order_num = 4;
+WHERE t.topic_id = 49 AND t.order_num = 2 AND q.order_num = 2;
 
--- Вопрос 5 (single_choice, basic)
+-- Вопрос 3 (multiple_choice, applied)
+INSERT INTO questions (test_id, type, difficulty, text, code_snippet, explanation, order_num, points)
+SELECT t.id, 'multiple_choice', 'applied',
+       'Какие утверждения о `ListIterator` в LinkedList верны? (Выберите 2)',
+       NULL,
+       'Вставка через `ListIterator.add()` — O(1). Итератор fail-fast.',
+       3, 1
+FROM tests t WHERE t.topic_id = 49 AND t.order_num = 2;
+
+INSERT INTO answer_options (question_id, text, is_correct, feedback, error_type, order_num)
+SELECT q.id, opt.text, opt.is_correct, opt.feedback, opt.error_type, opt.order_num
+FROM questions q
+         JOIN tests t ON q.test_id = t.id
+         CROSS JOIN (
+    VALUES
+        ('Вставка через `ListIterator.add()` — O(1) в LinkedList.', true, 'Верно. Не нужно сдвигать элементы.', NULL, 'A'),
+        ('Итератор fail-fast.', true, 'Верно. `ConcurrentModificationException`.', NULL, 'B'),
+        ('Может обходить только вперёд.', false, 'ListIterator двунаправленный.', 'listiterator_bidirectional', 'C'),
+        ('Не поддерживает `set()`.', false, 'Поддерживает.', NULL, 'D')
+) AS opt(text, is_correct, feedback, error_type, order_num)
+WHERE t.topic_id = 49 AND t.order_num = 2 AND q.order_num = 3;
+
+-- Вопрос 4 (single_choice, applied)
+INSERT INTO questions (test_id, type, difficulty, text, code_snippet, explanation, order_num, points)
+SELECT t.id, 'single_choice', 'applied',
+       'Что такое кэш-локальность (cache locality) и как она влияет на LinkedList?',
+       NULL,
+       'Узлы разбросаны по памяти, кэш-промахи замедляют обход.',
+       4, 1
+FROM tests t WHERE t.topic_id = 49 AND t.order_num = 2;
+
+INSERT INTO answer_options (question_id, text, is_correct, feedback, error_type, order_num)
+SELECT q.id, opt.text, opt.is_correct, opt.feedback, opt.error_type, opt.order_num
+FROM questions q
+         JOIN tests t ON q.test_id = t.id
+         CROSS JOIN (
+    VALUES
+        ('LinkedList хранит данные в непрерывной памяти.', false, 'Это ArrayList.', 'cache_locality', 'A'),
+        ('Узлы LinkedList разбросаны по куче, что ухудшает производительность обхода.', true, 'Верно. Много cache miss.', NULL, 'B'),
+        ('LinkedList автоматически сортирует элементы.', false, 'Не сортирует.', NULL, 'C'),
+        ('Кэш-локальность не влияет на производительность.', false, 'Влияет.', NULL, 'D')
+) AS opt(text, is_correct, feedback, error_type, order_num)
+WHERE t.topic_id = 49 AND t.order_num = 2 AND q.order_num = 4;
+
+-- Вопрос 5 (fill_gap, applied)
+INSERT INTO questions (test_id, type, difficulty, text, code_snippet, explanation, order_num, points, expected_answer)
+SELECT t.id, 'fill_gap', 'applied',
+       'Какой метод LinkedList удаляет и возвращает первый элемент как стек? Заполните пропуск.',
+       E'LinkedList<String> stack = new LinkedList<>();\nstack.push("A");\nString top = stack.?????();',
+    '`pop()` — эквивалент `removeFirst()`.',
+       5, 1, 'pop'
+FROM tests t WHERE t.topic_id = 49 AND t.order_num = 2;
+
+-- Вопрос 6 (single_choice, basic)
 INSERT INTO questions (test_id, type, difficulty, text, code_snippet, explanation, order_num, points)
 SELECT t.id, 'single_choice', 'basic',
-       'Может ли `abstract` класс иметь конструктор?',
+       'Когда LinkedList предпочтительнее ArrayList?',
        NULL,
-       'Да, абстрактный класс может иметь конструктор. Он вызывается при создании экземпляра конкретного подкласса через `super()`.',
-       5, 1
-FROM tests t WHERE t.topic_id = 25 AND t.order_num = 2;
+       'При частых вставках/удалениях в начале списка.',
+       6, 1
+FROM tests t WHERE t.topic_id = 49 AND t.order_num = 2;
 
 INSERT INTO answer_options (question_id, text, is_correct, feedback, error_type, order_num)
 SELECT q.id, opt.text, opt.is_correct, opt.feedback, opt.error_type, opt.order_num
@@ -331,30 +339,65 @@ FROM questions q
          JOIN tests t ON q.test_id = t.id
          CROSS JOIN (
     VALUES
-        ('Нет, абстрактный класс нельзя инстанцировать, поэтому конструктор бесполезен.', false, 'Конструктор используется для инициализации полей при создании подкласса.', 'abstract_constructor_myth', 'A'),
-        ('Да, конструктор вызывается через `super()` из подкласса.', true, 'Верно. Абстрактный класс может инициализировать свои поля через конструктор.', NULL, 'B'),
-        ('Да, но конструктор должен быть `private`.', false, 'Конструктор абстрактного класса не может быть `private` (иначе подкласс не сможет его вызвать).', 'abstract_constructor_private', 'C'),
-        ('Нет, компилятор запрещает конструкторы в абстрактных классах.', false, 'Компилятор разрешает конструкторы в абстрактных классах.', NULL, 'D')
+        ('При частом доступе по индексу.', false, 'Доступ O(n) — лучше ArrayList.', 'linkedlist_vs_arraylist', 'A'),
+        ('При частых вставках/удалениях в начале.', true, 'Верно. O(1) против O(n) у ArrayList.', NULL, 'B'),
+        ('При необходимости экономии памяти.', false, 'LinkedList потребляет больше памяти.', NULL, 'C'),
+        ('При работе с примитивами.', false, 'Оба работают с объектами.', NULL, 'D')
 ) AS opt(text, is_correct, feedback, error_type, order_num)
-WHERE t.topic_id = 25 AND t.order_num = 2 AND q.order_num = 5;
+WHERE t.topic_id = 49 AND t.order_num = 2 AND q.order_num = 6;
 
--- Вопрос 6 (fill_gap, basic)
-INSERT INTO questions (test_id, type, difficulty, text, code_snippet, explanation, order_num, points, expected_answer)
-SELECT t.id, 'fill_gap', 'basic',
-       'Какой модификатор запрещает переопределение метода в подклассах? Заполните пропуск.',
-       E'public class Parent {\n    public ????? void doWork() {\n        System.out.println("Working");\n    }\n}',
-    '`final` метод нельзя переопределить в подклассе.',
-       6, 1, 'final'
-FROM tests t WHERE t.topic_id = 25 AND t.order_num = 2;
+-- Вопрос 7 (multiple_choice, analytical)
+INSERT INTO questions (test_id, type, difficulty, text, code_snippet, explanation, order_num, points)
+SELECT t.id, 'multiple_choice', 'analytical',
+       'Какие операции в LinkedList выполняются за O(1)? (Выберите 2)',
+       NULL,
+       '`addFirst()`, `pollFirst()` — работа с началом/концом.',
+       7, 1
+FROM tests t WHERE t.topic_id = 49 AND t.order_num = 2;
 
--- Вопрос 7 (sequence, applied)
+INSERT INTO answer_options (question_id, text, is_correct, feedback, error_type, order_num)
+SELECT q.id, opt.text, opt.is_correct, opt.feedback, opt.error_type, opt.order_num
+FROM questions q
+         JOIN tests t ON q.test_id = t.id
+         CROSS JOIN (
+    VALUES
+        ('`addFirst(E e)`', true, 'Верно.', NULL, 'A'),
+        ('`pollFirst()`', true, 'Верно.', NULL, 'B'),
+        ('`get(int index)`', false, 'O(n).', 'linkedlist_o1', 'C'),
+        ('`remove(Object o)`', false, 'O(n) — поиск.', NULL, 'D')
+) AS opt(text, is_correct, feedback, error_type, order_num)
+WHERE t.topic_id = 49 AND t.order_num = 2 AND q.order_num = 7;
+
+-- Вопрос 8 (code_analysis, applied)
+INSERT INTO questions (test_id, type, difficulty, text, code_snippet, explanation, order_num, points)
+SELECT t.id, 'code_analysis', 'applied',
+       'Что выведет этот код?',
+       E'LinkedList<Integer> list = new LinkedList<>(List.of(1,2,3));\nlist.addFirst(0);\nlist.removeLast();\nSystem.out.println(list);',
+    'После addFirst: [0,1,2,3]. removeLast: удалён 3 → [0,1,2].',
+       8, 1
+FROM tests t WHERE t.topic_id = 49 AND t.order_num = 2;
+
+INSERT INTO answer_options (question_id, text, is_correct, feedback, error_type, order_num)
+SELECT q.id, opt.text, opt.is_correct, opt.feedback, opt.error_type, opt.order_num
+FROM questions q
+         JOIN tests t ON q.test_id = t.id
+         CROSS JOIN (
+    VALUES
+        ('[0, 1, 2]', true, 'Верно.', NULL, 'A'),
+        ('[0, 1, 2, 3]', false, 'Последний удалён.', NULL, 'B'),
+        ('[1, 2, 3]', false, 'Добавлен 0 в начало.', NULL, 'C'),
+        ('[0, 1, 3]', false, 'Удалён последний, а не второй.', NULL, 'D')
+) AS opt(text, is_correct, feedback, error_type, order_num)
+WHERE t.topic_id = 49 AND t.order_num = 2 AND q.order_num = 8;
+
+-- Вопрос 9 (sequence, applied)
 INSERT INTO questions (test_id, type, difficulty, text, code_snippet, explanation, order_num, points, expected_answer)
 SELECT t.id, 'sequence', 'applied',
-       'Расставьте шаги в правильном порядке: что происходит при вызове статического метода?',
+       'Расставьте шаги удаления узла из середины LinkedList.',
        NULL,
-       'Класс загружается → статический блок → выполняется метод. Объект не создаётся.',
-       7, 1, 'B, C, A'
-FROM tests t WHERE t.topic_id = 25 AND t.order_num = 2;
+       'Найти узел → переназначить ссылки prev/next → обнулить ссылки удаляемого узла.',
+       9, 1, 'B, A, C'
+FROM tests t WHERE t.topic_id = 49 AND t.order_num = 2;
 
 INSERT INTO answer_options (question_id, text, is_correct, feedback, order_num)
 SELECT q.id, opt.text, opt.is_correct, opt.feedback, opt.order_num
@@ -362,64 +405,20 @@ FROM questions q
          JOIN tests t ON q.test_id = t.id
          CROSS JOIN (
     VALUES
-        ('A) Выполняется тело статического метода.', true, 'Финальный шаг.', 'A'),
-        ('B) Класс загружается ClassLoader''ом (если ещё не загружен).', true, 'Первый шаг при первом обращении к классу.', 'B'),
-        ('C) Выполняется статический блок инициализации (если есть).', true, 'Выполняется после загрузки класса, перед вызовом метода.', 'C')
+        ('A) Переназначить `prev.next = next`, `next.prev = prev`.', true, 'Второй шаг.', 'A'),
+        ('B) Найти узел для удаления (по индексу или значению).', true, 'Первый шаг.', 'B'),
+        ('C) Обнулить ссылки удаляемого узла для GC.', true, 'Третий шаг.', 'C')
 ) AS opt(text, is_correct, feedback, order_num)
-WHERE t.topic_id = 25 AND t.order_num = 2 AND q.order_num = 7;
+WHERE t.topic_id = 49 AND t.order_num = 2 AND q.order_num = 9;
 
--- Вопрос 8 (multiple_choice, analytical)
+-- Вопрос 10 (single_choice, analytical)
 INSERT INTO questions (test_id, type, difficulty, text, code_snippet, explanation, order_num, points)
-SELECT t.id, 'multiple_choice', 'analytical',
-       'Какие утверждения о `static` и `final` в интерфейсах верны? (Выберите 2)',
+SELECT t.id, 'single_choice', 'analytical',
+       'Почему LinkedList не имеет метода `ensureCapacity()`?',
        NULL,
-       'Поля интерфейса всегда `public static final`. Методы `default` не могут быть `final` или `static`.',
-       8, 1
-FROM tests t WHERE t.topic_id = 25 AND t.order_num = 2;
-
-INSERT INTO answer_options (question_id, text, is_correct, feedback, error_type, order_num)
-SELECT q.id, opt.text, opt.is_correct, opt.feedback, opt.error_type, opt.order_num
-FROM questions q
-         JOIN tests t ON q.test_id = t.id
-         CROSS JOIN (
-    VALUES
-        ('Поля интерфейса по умолчанию `public static final`.', true, 'Верно. Даже без явного указания поля интерфейса — константы.', NULL, 'A'),
-        ('`default` метод в интерфейсе можно объявить как `final`.', false, '`default` и `final` несовместимы, так как `default` предполагает возможность переопределения.', 'default_final_interface', 'B'),
-        ('В интерфейсе можно объявить `static` метод с телом.', true, 'Верно. Начиная с Java 8, интерфейсы поддерживают `static` методы.', NULL, 'C'),
-        ('Абстрактный метод интерфейса можно объявить как `final`.', false, 'Абстрактный метод требует реализации, `final` её запрещает.', NULL, 'D')
-) AS opt(text, is_correct, feedback, error_type, order_num)
-WHERE t.topic_id = 25 AND t.order_num = 2 AND q.order_num = 8;
-
--- Вопрос 9 (single_choice, applied)
-INSERT INTO questions (test_id, type, difficulty, text, code_snippet, explanation, order_num, points)
-SELECT t.id, 'single_choice', 'applied',
-       'Какой модификатор указывает, что метод реализован на другом языке программирования (C/C++)?',
-       NULL,
-       '`native` объявляет метод, реализация которого написана на нативном коде через JNI.',
-       9, 1
-FROM tests t WHERE t.topic_id = 25 AND t.order_num = 2;
-
-INSERT INTO answer_options (question_id, text, is_correct, feedback, error_type, order_num)
-SELECT q.id, opt.text, opt.is_correct, opt.feedback, opt.error_type, opt.order_num
-FROM questions q
-         JOIN tests t ON q.test_id = t.id
-         CROSS JOIN (
-    VALUES
-        ('`native`', true, 'Верно. Метод с `native` не имеет тела в Java — реализация в нативной библиотеке.', NULL, 'A'),
-        ('`strictfp`', false, '`strictfp` делает вычисления с плавающей точкой строгими (IEEE 754).', 'native_vs_strictfp', 'B'),
-        ('`transient`', false, '`transient` управляет сериализацией полей.', NULL, 'C'),
-        ('`extern`', false, '`extern` — ключевое слово C/C++, не Java.', NULL, 'D')
-) AS opt(text, is_correct, feedback, error_type, order_num)
-WHERE t.topic_id = 25 AND t.order_num = 2 AND q.order_num = 9;
-
--- Вопрос 10 (code_analysis, applied)
-INSERT INTO questions (test_id, type, difficulty, text, code_snippet, explanation, order_num, points)
-SELECT t.id, 'code_analysis', 'applied',
-       'Можно ли из статического метода обратиться к нестатическому полю класса?',
-       E'public class Example {\n    private int value = 10;\n\n    public static void printValue() {\n        System.out.println(value);\n    }\n}',
-    'Статический метод принадлежит классу, а не экземпляру. Нестатическое поле требует экземпляр. Без него — ошибка компиляции.',
+       'Ёмкость не ограничена и не требует предварительного выделения — узлы создаются динамически.',
        10, 1
-FROM tests t WHERE t.topic_id = 25 AND t.order_num = 2;
+FROM tests t WHERE t.topic_id = 49 AND t.order_num = 2;
 
 INSERT INTO answer_options (question_id, text, is_correct, feedback, error_type, order_num)
 SELECT q.id, opt.text, opt.is_correct, opt.feedback, opt.error_type, opt.order_num
@@ -427,9 +426,9 @@ FROM questions q
          JOIN tests t ON q.test_id = t.id
          CROSS JOIN (
     VALUES
-        ('Да, статический метод имеет доступ ко всем полям класса.', false, 'Только к статическим полям.', 'static_non_static_access', 'A'),
-        ('Да, если поле объявлено как `public`.', false, 'Модификатор доступа не влияет. Проблема в контексте (static vs instance).', NULL, 'B'),
-        ('Нет, ошибка компиляции: нельзя обратиться к нестатическому полю из статического контекста.', true, 'Верно. Нужен экземпляр класса, чтобы обратиться к `value`.', 'static_non_static_access', 'C'),
-        ('Нет, ошибка выполнения: `NullPointerException`.', false, 'Ошибка обнаруживается при компиляции, а не выполнении.', NULL, 'D')
+        ('LinkedList всегда имеет capacity 10.', false, 'Нет capacity.', 'linkedlist_no_capacity', 'A'),
+        ('Узлы создаются динамически, предварительное выделение памяти не требуется.', true, 'Верно. Нет внутреннего массива.', NULL, 'B'),
+        ('Метод `ensureCapacity()` deprecated.', false, 'Не deprecated.', NULL, 'C'),
+        ('LinkedList всегда ограничен 1000 элементами.', false, 'Ограничен только памятью.', NULL, 'D')
 ) AS opt(text, is_correct, feedback, error_type, order_num)
-WHERE t.topic_id = 25 AND t.order_num = 2 AND q.order_num = 10;
+WHERE t.topic_id = 49 AND t.order_num = 2 AND q.order_num = 10;
