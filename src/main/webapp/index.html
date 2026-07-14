@@ -3,858 +3,297 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Путь знаний - Карта тестов</title>
+    <title>Карта тестов</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             overflow: hidden;
             height: 100vh;
-            background: linear-gradient(135deg, #0a0a1a 0%, #1a1a3e 50%, #0f0f2e 100%);
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
         }
 
-        /* Анимированный фон */
-        .bg-particles {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 0;
+        .stars {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0;
+        }
+        .star {
+            position: absolute; background: white; border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; } 50% { opacity: 1; }
         }
 
-        .particle {
-            position: absolute;
-            background: rgba(102, 126, 234, 0.3);
-            border-radius: 50%;
-            animation: float 20s infinite;
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0) translateX(0); opacity: 0.3; }
-            25% { transform: translateY(-100px) translateX(50px); opacity: 0.6; }
-            50% { transform: translateY(-50px) translateX(-30px); opacity: 0.4; }
-            75% { transform: translateY(-150px) translateX(20px); opacity: 0.5; }
-        }
-
-        /* Верхняя панель */
         .top-bar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 1000;
-            background: rgba(10, 10, 26, 0.9);
-            backdrop-filter: blur(20px);
-            border-bottom: 1px solid rgba(102, 126, 234, 0.2);
-            padding: 12px 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            background: rgba(15, 12, 41, 0.8); backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding: 12px 20px; display: flex; justify-content: space-between; align-items: center;
         }
-
-        .logo {
-            font-size: 20px;
-            font-weight: bold;
-            color: white;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
+        .logo { font-size: 20px; font-weight: bold; color: white; display: flex; align-items: center; gap: 10px; }
         .logo-icon {
-            width: 40px;
-            height: 40px;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 22px;
-            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            width: 35px; height: 35px; background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px;
         }
-
-        .controls {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-        }
-
+        .controls { display: flex; gap: 8px; align-items: center; }
         .btn {
-            padding: 8px 16px;
-            border: 1px solid rgba(255,255,255,0.15);
-            background: rgba(255,255,255,0.08);
-            color: white;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 13px;
-            transition: all 0.3s;
-            backdrop-filter: blur(10px);
-            white-space: nowrap;
+            padding: 8px 16px; border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.1); color: white; border-radius: 8px;
+            cursor: pointer; font-size: 14px; transition: all 0.3s;
+            backdrop-filter: blur(10px); white-space: nowrap;
         }
+        .btn:hover { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.4); transform: translateY(-2px); }
+        .btn.primary { background: linear-gradient(135deg, #667eea, #764ba2); border: none; font-weight: bold; }
+        .btn.primary:hover { box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4); }
 
-        .btn:hover {
-            background: rgba(255,255,255,0.15);
-            border-color: rgba(102, 126, 234, 0.5);
-            transform: translateY(-2px);
-            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
-        }
-
-        .btn.primary {
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            border: none;
-            font-weight: bold;
-        }
-
-        .btn.primary:hover {
-            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
-        }
-
+        .search-wrapper { position: relative; }
         .search-input {
-            padding: 8px 15px 8px 35px;
-            border: 1px solid rgba(255,255,255,0.15);
-            background: rgba(255,255,255,0.08);
-            color: white;
-            border-radius: 20px;
-            width: 220px;
-            font-size: 13px;
-            outline: none;
-            transition: all 0.3s;
+            padding: 8px 15px 8px 35px; border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.1); color: white; border-radius: 20px;
+            width: 250px; font-size: 14px; outline: none; transition: all 0.3s;
         }
+        .search-input::placeholder { color: rgba(255,255,255,0.5); }
+        .search-input:focus { width: 300px; border-color: #667eea; background: rgba(255,255,255,0.15); }
+        .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: rgba(255,255,255,0.5); pointer-events: none; }
 
-        .search-input::placeholder { color: rgba(255,255,255,0.4); }
+        #canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; cursor: grab; z-index: 1; }
+        #canvas:active { cursor: grabbing; }
 
-        .search-input:focus {
-            width: 280px;
-            border-color: #667eea;
-            background: rgba(255,255,255,0.12);
+        /* Боковая панель навигации */
+        .nav-sidebar {
+            position: fixed; right: 20px; top: 50%; transform: translateY(-50%);
+            z-index: 1000; display: flex; flex-direction: column; gap: 6px;
+            background: rgba(15, 12, 41, 0.8); backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 15px;
+            padding: 12px 10px; max-height: 70vh; overflow-y: auto;
         }
-
-        /* Канвас */
-        #canvas {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            cursor: grab;
-            z-index: 1;
+        .nav-dot {
+            width: 10px; height: 10px; border-radius: 50%;
+            background: rgba(255,255,255,0.3); cursor: pointer;
+            transition: all 0.3s; flex-shrink: 0; position: relative;
         }
-
-        #canvas:active {
-            cursor: grabbing;
+        .nav-dot:hover { background: #667eea; transform: scale(1.4); }
+        .nav-dot.completed { background: #4caf50; box-shadow: 0 0 8px rgba(76,175,80,0.5); }
+        .nav-dot.current { background: #667eea; box-shadow: 0 0 12px rgba(102,126,234,0.6); }
+        .nav-dot .nav-tooltip {
+            display: none; position: absolute; right: 20px; top: 50%; transform: translateY(-50%);
+            background: rgba(0,0,0,0.9); color: white; padding: 4px 10px;
+            border-radius: 5px; font-size: 11px; white-space: nowrap;
         }
+        .nav-dot:hover .nav-tooltip { display: block; }
 
-        /* Боковая панель прогресса */
-        .progress-sidebar {
-            position: fixed;
-            right: 20px;
-            top: 50%;
-            transform: translateY(-50%);
-            z-index: 1000;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            background: rgba(10, 10, 26, 0.8);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 15px;
-            padding: 15px;
-            min-width: 80px;
+        .bottom-panel {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            z-index: 1000; background: rgba(15, 12, 41, 0.8); backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 15px;
+            padding: 12px 25px; display: flex; gap: 25px; align-items: center;
         }
-
-        .progress-dot {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: rgba(255,255,255,0.2);
-            cursor: pointer;
-            transition: all 0.3s;
-            position: relative;
+        .stat-item { text-align: center; color: white; }
+        .stat-value {
+            font-size: 22px; font-weight: bold;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
         }
+        .stat-label { font-size: 10px; color: rgba(255,255,255,0.6); margin-top: 2px; }
+        .stat-divider { width: 1px; height: 25px; background: rgba(255,255,255,0.2); }
 
-        .progress-dot.completed {
-            background: #4caf50;
-            box-shadow: 0 0 10px rgba(76, 175, 80, 0.5);
+        .legend {
+            position: fixed; bottom: 20px; left: 20px; z-index: 1000;
+            background: rgba(10, 10, 26, 0.8); backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 10px;
+            padding: 10px 16px; display: flex; gap: 16px;
+            color: rgba(255,255,255,0.7); font-size: 11px;
         }
+        .legend-item { display: flex; align-items: center; gap: 6px; }
+        .legend-color { width: 10px; height: 10px; border-radius: 3px; }
 
-        .progress-dot.current {
-            background: #667eea;
-            box-shadow: 0 0 15px rgba(102, 126, 234, 0.5);
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { box-shadow: 0 0 10px rgba(102, 126, 234, 0.5); }
-            50% { box-shadow: 0 0 20px rgba(102, 126, 234, 0.8); }
-        }
-
-        .progress-dot:hover {
-            transform: scale(1.5);
-        }
-
-        .progress-dot .tooltip-text {
-            display: none;
-            position: absolute;
-            right: 25px;
-            top: 50%;
-            transform: translateY(-50%);
-            background: rgba(0,0,0,0.9);
-            color: white;
-            padding: 5px 10px;
-            border-radius: 5px;
-            font-size: 11px;
-            white-space: nowrap;
-        }
-
-        .progress-dot:hover .tooltip-text {
-            display: block;
-        }
-
-        /* Модальное окно */
         .modal-overlay {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.7);
-            backdrop-filter: blur(5px);
-            z-index: 2000;
-            justify-content: center;
-            align-items: center;
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); backdrop-filter: blur(5px);
+            z-index: 2000; justify-content: center; align-items: center;
         }
-
-        .modal-overlay.active {
-            display: flex;
-        }
-
+        .modal-overlay.active { display: flex; }
         .modal {
             background: linear-gradient(135deg, #1a1a2e, #16213e);
-            border: 1px solid rgba(102, 126, 234, 0.3);
-            border-radius: 20px;
-            padding: 30px;
-            min-width: 420px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-            color: white;
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 20px;
+            padding: 30px; min-width: 400px; box-shadow: 0 20px 40px rgba(0,0,0,0.5); color: white;
         }
-
-        .modal h3 {
-            margin-bottom: 20px;
-            font-size: 22px;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+        .modal h3 { margin-bottom: 20px; font-size: 22px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; color: rgba(255,255,255,0.7); font-size: 13px; }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%; padding: 10px; background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.2); border-radius: 8px;
+            color: white; font-size: 14px; outline: none; transition: all 0.3s;
         }
-
-        .form-group {
-            margin-bottom: 15px;
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            border-color: #667eea; background: rgba(255,255,255,0.1);
         }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 5px;
-            color: rgba(255,255,255,0.7);
-            font-size: 12px;
-        }
-
-        .form-group input,
-        .form-group textarea,
-        .form-group select {
-            width: 100%;
-            padding: 10px 12px;
-            background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.15);
-            border-radius: 8px;
-            color: white;
-            font-size: 14px;
-            outline: none;
-            transition: all 0.3s;
-        }
-
-        .form-group input:focus,
-        .form-group textarea:focus,
-        .form-group select:focus {
-            border-color: #667eea;
-            background: rgba(255,255,255,0.1);
-            box-shadow: 0 0 15px rgba(102, 126, 234, 0.2);
-        }
-
-        .form-group select option {
-            background: #1a1a2e;
-            color: white;
-        }
-
-        .modal-buttons {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-            margin-top: 20px;
-        }
-
-        /* Легенда */
-        .legend {
-            position: fixed;
-            bottom: 20px;
-            left: 20px;
-            z-index: 1000;
-            background: rgba(10, 10, 26, 0.8);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 10px;
-            padding: 12px 18px;
-            display: flex;
-            gap: 20px;
-            color: rgba(255,255,255,0.7);
-            font-size: 11px;
-        }
-
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .legend-color {
-            width: 12px;
-            height: 12px;
-            border-radius: 3px;
+        .form-group select option { background: #1a1a2e; color: white; }
+        .modal-buttons { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+        .tooltip {
+            position: fixed; background: rgba(102, 126, 234, 0.95); color: white;
+            padding: 6px 12px; border-radius: 6px; font-size: 12px;
+            pointer-events: none; z-index: 3000; display: none; white-space: nowrap;
         }
     </style>
 </head>
 <body>
-<!-- Частицы фона -->
-<div class="bg-particles" id="particles"></div>
+<div class="stars" id="stars"></div>
 
-<!-- Верхняя панель -->
 <div class="top-bar">
-    <div class="logo">
-        <div class="logo-icon">🗺️</div>
-        <span>Путь знаний</span>
-    </div>
+    <div class="logo"><div class="logo-icon">📝</div><span>Карта тестов</span></div>
     <div class="controls">
-        <input type="text" class="search-input" id="searchInput"
-               placeholder="🔍 Поиск тестов..." oninput="handleSearch()">
-        <button class="btn" onclick="zoomIn()">🔍+</button>
-        <button class="btn" onclick="zoomOut()">🔍-</button>
-        <button class="btn" onclick="resetView()">📍 Сброс</button>
-        <button class="btn primary" onclick="showCreateModal()">➕ Тест</button>
+        <div class="search-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" id="searchInput" placeholder="Поиск тестов..." oninput="handleSearch()">
+        </div>
+        <button class="btn" onclick="zoomIn()">➕</button>
+        <button class="btn" onclick="zoomOut()">➖</button>
+        <button class="btn" onclick="resetView()">🔄</button>
+        <button class="btn primary" onclick="showCreateModal()">➕ Новый тест</button>
         <button class="btn" onclick="location.href='/study-platform/topics/content'">📚 Темы</button>
     </div>
 </div>
 
-<!-- Канвас -->
 <canvas id="canvas"></canvas>
 
-<!-- Боковая панель прогресса -->
-<div class="progress-sidebar" id="progressSidebar"></div>
+<!-- Боковая панель навигации -->
+<div class="nav-sidebar" id="navSidebar"></div>
 
-<!-- Легенда -->
-<div class="legend">
-    <div class="legend-item">
-        <div class="legend-color" style="background: #4caf50;"></div>
-        <span>Базовый</span>
-    </div>
-    <div class="legend-item">
-        <div class="legend-color" style="background: #ff9800;"></div>
-        <span>Прикладной</span>
-    </div>
-    <div class="legend-item">
-        <div class="legend-color" style="background: #f44336;"></div>
-        <span>Аналитический</span>
-    </div>
-    <div class="legend-item">
-        <div class="legend-color" style="background: #4caf50; box-shadow: 0 0 10px rgba(76,175,80,0.5);"></div>
-        <span>Пройден</span>
-    </div>
+<div class="bottom-panel">
+    <div class="stat-item"><div class="stat-value" id="totalTests">0</div><div class="stat-label">Всего тестов</div></div>
+    <div class="stat-divider"></div>
+    <div class="stat-item"><div class="stat-value" id="totalTopics">0</div><div class="stat-label">Тем</div></div>
+    <div class="stat-divider"></div>
+    <div class="stat-item"><div class="stat-value" id="completedTests">0</div><div class="stat-label">Пройдено</div></div>
+    <div class="stat-divider"></div>
+    <div class="stat-item"><div class="stat-value" id="avgScore">0%</div><div class="stat-label">Прогресс</div></div>
 </div>
 
-<!-- Модальное окно -->
+<div class="legend">
+    <div class="legend-item"><div class="legend-color" style="background:#667eea;"></div><span>Новый</span></div>
+    <div class="legend-item"><div class="legend-color" style="background:#ff9800;"></div><span>Начат</span></div>
+    <div class="legend-item"><div class="legend-color" style="background:#4caf50;"></div><span>Пройден</span></div>
+</div>
+
 <div class="modal-overlay" id="testModal">
     <div class="modal">
-        <h3 id="modalTitle">✨ Создать новый тест</h3>
+        <h3>Создать новый тест</h3>
         <form id="testForm">
-            <div class="form-group">
-                <label>Название теста</label>
-                <input type="text" id="testTitle" placeholder="Например: Модификаторы доступа" required>
-            </div>
-            <div class="form-group">
-                <label>Описание</label>
-                <textarea id="testDescription" placeholder="Краткое описание теста..." rows="3"></textarea>
-            </div>
-            <div class="form-group">
-                <label>Тема</label>
-                <select id="testTopicId" required>
-                    <option value="">Выберите тему</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>Порядковый номер</label>
-                <input type="number" id="testOrderNum" value="1" min="1">
-            </div>
+            <div class="form-group"><label>Название теста</label><input type="text" id="testTitle" placeholder="Введите название" required></div>
+            <div class="form-group"><label>Описание</label><textarea id="testDescription" placeholder="Краткое описание" rows="3"></textarea></div>
+            <div class="form-group"><label>Тема</label><select id="testTopicId" required><option value="">Выберите тему</option></select></div>
+            <div class="form-group"><label>Порядковый номер</label><input type="number" id="testOrderNum" value="1" min="1"></div>
             <div class="modal-buttons">
                 <button type="button" class="btn" onclick="closeModal()">Отмена</button>
-                <button type="submit" class="btn primary">Создать тест</button>
+                <button type="submit" class="btn primary">Создать</button>
             </div>
         </form>
     </div>
 </div>
 
+<div class="tooltip" id="tooltip"></div>
+
 <script>
     const contextPath = window.location.pathname.split('/')[1];
-    let tests = [];
-    let topics = [];
-    let nodePositions = new Map();
-    let scale = 1;
-    let offsetX = 0, offsetY = 0;
-    let isDragging = false;
-    let dragStart = { x: 0, y: 0 };
+    let tests = [], topics = [];
+    let topicNodes = new Map(), testPositions = new Map();
+    let scale = 1, offsetX = 0, offsetY = 0;
+    let isDragging = false, dragStart = { x: 0, y: 0 };
     let canvas = document.getElementById('canvas');
     let ctx = canvas.getContext('2d');
     let hoveredNode = null;
 
-    // Константы для отрисовки
-    const NODE_WIDTH = 300;
-    const NODE_HEIGHT = 80;
-    const VERTICAL_SPACING = 40;
-    const HORIZONTAL_SPACING = 80;
-    const TOPIC_HEADER_HEIGHT = 45;
-    const TOPIC_PADDING = 20;
+    const NODE_WIDTH = 280, NODE_HEIGHT = 70;
+    const VERTICAL_SPACING = 30, TOPIC_HEADER_HEIGHT = 40, TOPIC_PADDING = 15;
 
-    // Создание частиц фона
-    function createParticles() {
-        const container = document.getElementById('particles');
-        for (let i = 0; i < 30; i++) {
-            const particle = document.createElement('div');
-            particle.className = 'particle';
-            particle.style.left = Math.random() * 100 + '%';
-            particle.style.top = Math.random() * 100 + '%';
-            particle.style.width = (Math.random() * 4 + 2) + 'px';
-            particle.style.height = particle.style.width;
-            particle.style.animationDelay = Math.random() * 20 + 's';
-            particle.style.animationDuration = (Math.random() * 20 + 10) + 's';
-            container.appendChild(particle);
+    function createStars() {
+        const c = document.getElementById('stars');
+        for (let i = 0; i < 80; i++) {
+            const s = document.createElement('div');
+            s.className = 'star';
+            s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;width:${Math.random()*3}px;height:${s.style.width};animation-delay:${Math.random()*3}s;animation-duration:${Math.random()*3+2}s`;
+            c.appendChild(s);
         }
     }
 
-    // Загрузка данных
     async function loadData() {
         try {
-            const topicsResponse = await fetch(`/${contextPath}/topics/api/tree`);
-            topics = await topicsResponse.json();
+            const [topicsResp, testsResp] = await Promise.all([
+                fetch(`/${contextPath}/topics/api/tree`),
+                fetch(`/${contextPath}/test/api/all`)
+            ]);
+            topics = await topicsResp.json();
+            tests = await testsResp.json();
 
-            const testsResponse = await fetch(`/${contextPath}/test/api/all`);
-            tests = await testsResponse.json();
+            tests.forEach(t => {
+                t.completed = t.bestScore > 0;
+                t.hasAttempts = t.totalAttempts > 0;
+            });
 
-            // if (tests.length === 0) {
-            //     createDemoData();
-            // }
-
+            updateStats();
             calculateLayout();
-            updateProgressSidebar();
+            buildNavSidebar();
             populateTopicSelect();
             draw();
-        } catch (error) {
-            console.error('Ошибка загрузки:', error);
-            createDemoData();
-        }
+        } catch (e) { console.error('Load error:', e); }
     }
 
-    function createDemoData() {
-        tests = [
-            { id: 1, title: "Модификаторы доступа", topicId: 1, topicTitle: "Java Basics",
-                questionCount: 10, difficulty: "basic", completed: true, orderNum: 1 },
-            { id: 2, title: "Non-access модификаторы", topicId: 1, topicTitle: "Java Basics",
-                questionCount: 10, difficulty: "applied", completed: false, orderNum: 2 },
-            { id: 3, title: "Наследование и полиморфизм", topicId: 2, topicTitle: "ООП",
-                questionCount: 15, difficulty: "basic", completed: false, orderNum: 1 },
-            { id: 4, title: "Абстрактные классы", topicId: 2, topicTitle: "ООП",
-                questionCount: 8, difficulty: "applied", completed: false, orderNum: 2 },
-            { id: 5, title: "Интерфейсы", topicId: 2, topicTitle: "ООП",
-                questionCount: 12, difficulty: "analytical", completed: false, orderNum: 3 },
-            { id: 6, title: "ArrayList vs LinkedList", topicId: 3, topicTitle: "Коллекции",
-                questionCount: 10, difficulty: "applied", completed: false, orderNum: 1 },
-            { id: 7, title: "HashMap internals", topicId: 3, topicTitle: "Коллекции",
-                questionCount: 15, difficulty: "analytical", completed: false, orderNum: 2 },
-            { id: 8, title: "TreeMap и TreeSet", topicId: 3, topicTitle: "Коллекции",
-                questionCount: 8, difficulty: "applied", completed: false, orderNum: 3 }
-        ];
-
-        // Группируем по темам
-        const topicMap = new Map();
-        tests.forEach(test => {
-            if (!topicMap.has(test.topicId)) {
-                topicMap.set(test.topicId, {
-                    id: test.topicId,
-                    title: test.topicTitle,
-                    tests: []
-                });
-            }
-            topicMap.get(test.topicId).tests.push(test);
-        });
-
-        topics = Array.from(topicMap.values());
-
-        calculateLayout();
-        updateProgressSidebar();
-        draw();
+    function updateStats() {
+        document.getElementById('totalTests').textContent = tests.length;
+        document.getElementById('totalTopics').textContent = new Set(tests.map(t => t.topicId)).size;
+        document.getElementById('completedTests').textContent = tests.filter(t => t.completed).length;
+        document.getElementById('avgScore').textContent = tests.length ? Math.round(tests.filter(t => t.completed).length / tests.length * 100) + '%' : '0%';
     }
 
-    // Расчет вертикального дерева
-    function calculateLayout() {
-        nodePositions.clear();
-
-        let currentY = 100;
-        const startX = canvas.width / 2;
-
-        // Группируем тесты по темам
-        const topicGroups = new Map();
-        tests.forEach(test => {
-            const topicKey = test.topicId || test.topicTitle;
-            if (!topicGroups.has(topicKey)) {
-                topicGroups.set(topicKey, {
-                    title: test.topicTitle || 'Без темы',
-                    tests: []
-                });
-            }
-            topicGroups.get(topicKey).tests.push(test);
-        });
-
-        // Сортируем темы и тесты
-        const sortedTopics = Array.from(topicGroups.values());
-        sortedTopics.forEach(topic => {
-            topic.tests.sort((a, b) => (a.orderNum || 0) - (b.orderNum || 0));
-        });
-
-        // Рассчитываем позиции
-        sortedTopics.forEach((topic, topicIndex) => {
-            const topicTests = topic.tests;
-            const topicWidth = NODE_WIDTH + TOPIC_PADDING * 2;
-            const topicHeight = TOPIC_HEADER_HEIGHT + topicTests.length * (NODE_HEIGHT + VERTICAL_SPACING) + TOPIC_PADDING * 2;
-
-            // Позиция контейнера темы
-            const topicX = startX - topicWidth / 2;
-            const topicY = currentY;
-
-            nodePositions.set('topic_' + topic.title, {
-                type: 'topic',
-                x: topicX,
-                y: topicY,
-                width: topicWidth,
-                height: topicHeight,
-                title: topic.title,
-                testCount: topicTests.length
-            });
-
-            // Позиции тестов внутри темы
-            let testY = topicY + TOPIC_HEADER_HEIGHT + TOPIC_PADDING;
-            topicTests.forEach((test, testIndex) => {
-                const testX = topicX + TOPIC_PADDING;
-
-                nodePositions.set('test_' + test.id, {
-                    type: 'test',
-                    x: testX,
-                    y: testY,
-                    width: NODE_WIDTH,
-                    height: NODE_HEIGHT,
-                    test: test
-                });
-
-                testY += NODE_HEIGHT + VERTICAL_SPACING;
-            });
-
-            currentY += topicHeight + 60;
-        });
-    }
-
-    // Отрисовка
-    function draw() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.save();
-        ctx.translate(offsetX, offsetY);
-        ctx.scale(scale, scale);
-
-        // Рисуем соединительные линии
-        drawConnections();
-
-        // Рисуем контейнеры тем и тесты
-        for (let [key, node] of nodePositions) {
-            if (node.type === 'topic') {
-                drawTopicContainer(node);
-            }
-        }
-
-        for (let [key, node] of nodePositions) {
-            if (node.type === 'test') {
-                drawTestCard(node);
-            }
-        }
-
-        ctx.restore();
-    }
-
-    function drawConnections() {
-        const centerX = canvas.width / 2;
-
-        // Вертикальная линия по центру
-        ctx.strokeStyle = 'rgba(102, 126, 234, 0.15)';
-        ctx.lineWidth = 3;
-        ctx.setLineDash([10, 10]);
-
-        let minY = Infinity;
-        let maxY = -Infinity;
-
-        for (let [key, node] of nodePositions) {
-            if (node.type === 'topic') {
-                minY = Math.min(minY, node.y);
-                maxY = Math.max(maxY, node.y + node.height);
-            }
-        }
-
-        if (minY < maxY) {
-            ctx.beginPath();
-            ctx.moveTo(centerX, minY - 50);
-            ctx.lineTo(centerX, maxY + 50);
-            ctx.stroke();
-        }
-
-        ctx.setLineDash([]);
-
-        // Горизонтальные линии к контейнерам
-        for (let [key, node] of nodePositions) {
-            if (node.type === 'topic') {
-                const nodeCenterY = node.y + node.height / 2;
-
-                ctx.strokeStyle = 'rgba(102, 126, 234, 0.2)';
-                ctx.lineWidth = 2;
-                ctx.setLineDash([5, 5]);
-
-                ctx.beginPath();
-                ctx.moveTo(centerX, nodeCenterY);
-                ctx.lineTo(node.x, nodeCenterY);
-                ctx.stroke();
-
-                // Точка соединения
-                ctx.fillStyle = '#667eea';
-                ctx.beginPath();
-                ctx.arc(centerX, nodeCenterY, 4, 0, Math.PI * 2);
-                ctx.fill();
-            }
-        }
-
-        ctx.setLineDash([]);
-    }
-
-    function drawTopicContainer(node) {
-        const { x, y, width, height, title, testCount } = node;
-
-        // Тень контейнера
-        ctx.shadowBlur = 20;
-        ctx.shadowColor = 'rgba(0,0,0,0.3)';
-
-        // Фон контейнера
-        const bgGradient = ctx.createLinearGradient(x, y, x + width, y);
-        bgGradient.addColorStop(0, 'rgba(20, 20, 40, 0.95)');
-        bgGradient.addColorStop(1, 'rgba(30, 30, 60, 0.95)');
-
-        ctx.fillStyle = bgGradient;
-        ctx.beginPath();
-        ctx.roundRect(x, y, width, height, 15);
-        ctx.fill();
-
-        ctx.strokeStyle = 'rgba(102, 126, 234, 0.2)';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        // Заголовок темы
-        const headerGradient = ctx.createLinearGradient(x, y, x + width, y);
-        headerGradient.addColorStop(0, 'rgba(102, 126, 234, 0.2)');
-        headerGradient.addColorStop(1, 'rgba(118, 75, 162, 0.2)');
-
-        ctx.fillStyle = headerGradient;
-        ctx.beginPath();
-        ctx.roundRect(x, y, width, TOPIC_HEADER_HEIGHT, { upperLeft: 15, upperRight: 15, lowerLeft: 0, lowerRight: 0 });
-        ctx.fill();
-
-        // Иконка и название темы
-        ctx.fillStyle = 'white';
-        ctx.font = 'bold 15px "Segoe UI"';
-        ctx.textAlign = 'left';
-        ctx.fillText('📁  ' + title, x + 15, y + 29);
-
-        // Счетчик тестов
-        ctx.fillStyle = 'rgba(255,255,255,0.5)';
-        ctx.font = '12px "Segoe UI"';
-        ctx.textAlign = 'right';
-        ctx.fillText(`${testCount} тест(ов)`, x + width - 15, y + 29);
-
-        ctx.shadowBlur = 0;
-        ctx.textAlign = 'start';
-    }
-
-    function drawTestCard(node) {
-        const { x, y, width, height, test } = node;
-        const isHovered = hoveredNode && hoveredNode.test && hoveredNode.test.id === test.id;
-
-        ctx.shadowBlur = isHovered ? 20 : 10;
-        ctx.shadowColor = isHovered ? 'rgba(102, 126, 234, 0.3)' : 'rgba(0,0,0,0.3)';
-
-        // Фон карточки
-        const cardGradient = ctx.createLinearGradient(x, y, x + width, y);
-        if (test.completed) {
-            cardGradient.addColorStop(0, 'rgba(76, 175, 80, 0.15)');
-            cardGradient.addColorStop(1, 'rgba(76, 175, 80, 0.1)');
-        } else {
-            cardGradient.addColorStop(0, 'rgba(255, 255, 255, 0.06)');
-            cardGradient.addColorStop(1, 'rgba(255, 255, 255, 0.04)');
-        }
-
-        ctx.fillStyle = cardGradient;
-        ctx.beginPath();
-        ctx.roundRect(x, y, width, height, 10);
-        ctx.fill();
-
-        // Индикатор сложности
-        const difficultyColors = {
-            'basic': '#4caf50',
-            'applied': '#ff9800',
-            'analytical': '#f44336'
-        };
-        const indicatorColor = difficultyColors[test.difficulty] || '#667eea';
-
-        ctx.fillStyle = indicatorColor;
-        ctx.beginPath();
-        ctx.roundRect(x, y, 5, height, { upperLeft: 10, upperRight: 0, lowerLeft: 10, lowerRight: 0 });
-        ctx.fill();
-
-        // Номер теста (если есть)
-        if (test.orderNum) {
-            ctx.fillStyle = 'rgba(255,255,255,0.3)';
-            ctx.font = '10px "Segoe UI"';
-            ctx.fillText(`#${test.orderNum}`, x + 15, y + 18);
-        }
-
-        // Название теста
-        ctx.fillStyle = 'white';
-        ctx.font = 'bold 14px "Segoe UI"';
-        const title = test.title.length > 35 ? test.title.substring(0, 35) + '...' : test.title;
-        ctx.fillText(title, x + 15, y + 38);
-
-        // Информация о тесте
-        ctx.fillStyle = 'rgba(255,255,255,0.5)';
-        ctx.font = '11px "Segoe UI"';
-
-        const questionsText = test.questionCount ? `📝 ${test.questionCount} вопросов` : '';
-        const difficultyText = `🎯 ${getDifficultyText(test.difficulty)}`;
-        ctx.fillText(`${questionsText}  ${difficultyText}`, x + 15, y + 58);
-
-        // Прогресс-бар
-        if (test.progress !== undefined || test.completed) {
-            const progress = test.completed ? 100 : (test.progress || 0);
-            const barY = y + height - 10;
-            const barWidth = width - 30;
-
-            ctx.fillStyle = 'rgba(255,255,255,0.08)';
-            ctx.fillRect(x + 15, barY, barWidth, 4);
-
-            const progressGradient = ctx.createLinearGradient(x, 0, x + barWidth, 0);
-            progressGradient.addColorStop(0, indicatorColor);
-            progressGradient.addColorStop(1, test.completed ? '#4caf50' : indicatorColor);
-
-            ctx.fillStyle = progressGradient;
-            ctx.fillRect(x + 15, barY, barWidth * (progress / 100), 4);
-        }
-
-        // Статус завершения
-        if (test.completed) {
-            // Зеленая галочка
-            ctx.fillStyle = '#4caf50';
-            ctx.font = '18px "Segoe UI"';
-            ctx.textAlign = 'right';
-            ctx.fillText('✅', x + width - 10, y + 35);
-            ctx.textAlign = 'start';
-        } else {
-            // Кнопка "Пройти"
-            ctx.fillStyle = 'rgba(102, 126, 234, 0.8)';
-            ctx.font = '11px "Segoe UI"';
-            ctx.textAlign = 'right';
-            ctx.fillText('▶ Пройти', x + width - 15, y + 35);
-            ctx.textAlign = 'start';
-        }
-
-        // Подсветка при наведении
-        if (isHovered) {
-            ctx.strokeStyle = 'rgba(102, 126, 234, 0.6)';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.roundRect(x, y, width, height, 10);
-            ctx.stroke();
-
-            // Стрелка справа
-            ctx.fillStyle = '#667eea';
-            ctx.beginPath();
-            ctx.moveTo(x + width + 5, y + height / 2 - 5);
-            ctx.lineTo(x + width + 15, y + height / 2);
-            ctx.lineTo(x + width + 5, y + height / 2 + 5);
-            ctx.fill();
-        }
-
-        ctx.shadowBlur = 0;
-    }
-
-    function getDifficultyText(difficulty) {
-        const map = {
-            'basic': 'Базовый',
-            'applied': 'Прикладной',
-            'analytical': 'Аналитический'
-        };
-        return map[difficulty] || difficulty;
-    }
-
-    // Боковая панель прогресса
-    function updateProgressSidebar() {
-        const sidebar = document.getElementById('progressSidebar');
+    function buildNavSidebar() {
+        const sidebar = document.getElementById('navSidebar');
         sidebar.innerHTML = '';
 
-        const allTests = Array.from(nodePositions.values())
-            .filter(n => n.type === 'test')
-            .map(n => n.test);
+        const allTests = [];
+        for (let [, pos] of testPositions) {
+            allTests.push({ test: pos.test, y: pos.y });
+        }
+        allTests.sort((a, b) => a.y - b.y);
 
-        allTests.forEach((test, index) => {
+        // Находим первый непройденный тест
+        const firstUncompleted = allTests.find(t => !t.test.completed);
+
+        allTests.forEach((item, i) => {
+            const test = item.test;
             const dot = document.createElement('div');
-            dot.className = 'progress-dot';
+            dot.className = 'nav-dot';
 
             if (test.completed) {
                 dot.classList.add('completed');
+            } else if (test.hasAttempts) {
+                dot.classList.add('started');
+            } else {
+                dot.classList.add('new');
             }
 
-            // Определяем текущий тест (первый непройденный)
-            if (!test.completed && !allTests[index - 1]?.completed) {
+            // Текущий - первый непройденный
+            if (firstUncompleted && test.id === firstUncompleted.test.id) {
                 dot.classList.add('current');
             }
 
-            const tooltip = document.createElement('span');
-            tooltip.className = 'tooltip-text';
-            tooltip.textContent = test.title;
-            dot.appendChild(tooltip);
+            const tip = document.createElement('span');
+            tip.className = 'nav-tooltip';
+            tip.textContent = test.title;
+            dot.appendChild(tip);
 
             dot.addEventListener('click', () => {
-                const pos = nodePositions.get('test_' + test.id);
+                const pos = testPositions.get('test_' + test.id);
                 if (pos) {
                     offsetX = canvas.width / 2 - (pos.x + pos.width / 2) * scale;
-                    offsetY = canvas.height / 2 - (pos.y + pos.height / 2) * scale;
+                    offsetY = canvas.height * 0.3 - pos.y * scale;
                     draw();
+
+                    document.querySelectorAll('.nav-dot.current').forEach(d => d.classList.remove('current'));
+                    dot.classList.add('current');
                 }
             });
 
@@ -862,182 +301,224 @@
         });
     }
 
+    function groupsFromTopic(topicNode, test) {
+        return true; // Упрощенно
+    }
+
     function populateTopicSelect() {
-        const select = document.getElementById('testTopicId');
-        select.innerHTML = '<option value="">Выберите тему</option>';
+        const sel = document.getElementById('testTopicId');
+        sel.innerHTML = '<option value="">Выберите тему</option>';
+        function add(lst, lvl = 0) {
+            lst.forEach(t => {
+                sel.appendChild(new Option('  '.repeat(lvl) + '📁 ' + t.title, t.id));
+                if (t.children) add(t.children, lvl + 1);
+            });
+        }
+        add(topics);
+    }
 
-        topics.forEach(topic => {
-            const option = document.createElement('option');
-            option.value = topic.id;
-            option.textContent = '📁 ' + topic.title;
-            select.appendChild(option);
+    function calculateLayout() {
+        topicNodes.clear();
+        testPositions.clear();
+        if (!tests.length) return;
+
+        let currentY = 120;
+        const centerX = Math.max(canvas.width / 2, 400); // Центр холста
+
+        const groups = new Map();
+        tests.forEach(t => {
+            const k = t.topicId || 0;
+            if (!groups.has(k)) groups.set(k, []);
+            groups.get(k).push(t);
         });
+
+        groups.forEach((groupTests, topicId) => {
+            groupTests.sort((a, b) => (a.orderNum || 0) - (b.orderNum || 0));
+
+            let title = 'Без темы';
+            const topic = findTopicById(parseInt(topicId), topics);
+            if (topic) title = topic.title;
+
+            const tw = NODE_WIDTH + TOPIC_PADDING * 2;
+            const th = TOPIC_HEADER_HEIGHT + groupTests.length * (NODE_HEIGHT + VERTICAL_SPACING) + TOPIC_PADDING;
+            const tx = centerX - tw / 2;
+
+            topicNodes.set('topic_' + topicId, {
+                type: 'topic',
+                x: tx,
+                y: currentY,
+                width: tw,
+                height: th,
+                title,
+                testCount: groupTests.length
+            });
+
+            let ty = currentY + TOPIC_HEADER_HEIGHT + TOPIC_PADDING;
+            groupTests.forEach(test => {
+                testPositions.set('test_' + test.id, {
+                    type: 'test',
+                    x: tx + TOPIC_PADDING,
+                    y: ty,
+                    width: NODE_WIDTH,
+                    height: NODE_HEIGHT,
+                    test
+                });
+                ty += NODE_HEIGHT + VERTICAL_SPACING;
+            });
+
+            currentY += th + 50;
+        });
+
+        console.log('Layout calculated. Topics:', topicNodes.size, 'Tests:', testPositions.size);
     }
 
-    // Поиск
+    function findTopicById(id, tree) {
+        if (!tree) return null;
+        for (let t of tree) {
+            if (t.id === id) return t;
+            if (t.children) { const f = findTopicById(id, t.children); if (f) return f; }
+        }
+        return null;
+    }
+
+    function draw() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.save();
+        ctx.translate(offsetX, offsetY);
+        ctx.scale(scale, scale);
+
+        for (let [, node] of topicNodes) drawTopicContainer(node);
+        for (let [, node] of testPositions) drawTestCard(node);
+
+        ctx.restore();
+    }
+
+    function drawTopicContainer(node) {
+        const { x, y, title, testCount, width, height } = node;
+        if (!isFinite(x) || !isFinite(y)) return;
+
+        ctx.shadowBlur = 15; ctx.shadowColor = 'rgba(0,0,0,0.3)';
+
+        const bg = ctx.createLinearGradient(x, y, x + width, y);
+        bg.addColorStop(0, 'rgba(26, 26, 46, 0.9)'); bg.addColorStop(1, 'rgba(22, 33, 62, 0.9)');
+        ctx.fillStyle = bg;
+        ctx.beginPath(); ctx.roundRect(x, y, width, height, 12); ctx.fill();
+        ctx.strokeStyle = 'rgba(102, 126, 234, 0.2)'; ctx.lineWidth = 1; ctx.stroke();
+
+        const hg = ctx.createLinearGradient(x, y, x + width, y);
+        hg.addColorStop(0, 'rgba(102, 126, 234, 0.25)'); hg.addColorStop(1, 'rgba(118, 75, 162, 0.25)');
+        ctx.fillStyle = hg;
+        ctx.beginPath(); ctx.roundRect(x, y, width, TOPIC_HEADER_HEIGHT, { upperLeft:12, upperRight:12, lowerLeft:0, lowerRight:0 }); ctx.fill();
+
+        ctx.fillStyle = 'white'; ctx.font = 'bold 14px "Segoe UI"'; ctx.textAlign = 'left';
+        ctx.fillText('📁 ' + (title.length > 22 ? title.substring(0,22)+'...' : title), x + 12, y + 27);
+        ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.font = '11px "Segoe UI"'; ctx.textAlign = 'right';
+        ctx.fillText(testCount + ' тест(ов)', x + width - 12, y + 27);
+        ctx.shadowBlur = 0; ctx.textAlign = 'start';
+    }
+
+    function drawTestCard(pos) {
+        const { x, y, test, width, height } = pos;
+        if (!isFinite(x) || !isFinite(y)) return;
+        const isHov = hoveredNode && hoveredNode.test && hoveredNode.test.id === test.id;
+
+        ctx.shadowBlur = isHov ? 15 : 8; ctx.shadowColor = 'rgba(0,0,0,0.3)';
+
+        const color = test.completed ? '#4caf50' : test.hasAttempts ? '#ff9800' : '#667eea';
+        const grad = ctx.createLinearGradient(x, y, x + width, y);
+        grad.addColorStop(0, `rgba(255,255,255,${test.completed?0.12:test.hasAttempts?0.1:0.06})`);
+        grad.addColorStop(1, `rgba(255,255,255,${test.completed?0.08:test.hasAttempts?0.06:0.04})`);
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.roundRect(x, y, width, height, 8); ctx.fill();
+
+        ctx.fillStyle = color;
+        ctx.beginPath(); ctx.roundRect(x, y, 4, height, { upperLeft:8, upperRight:0, lowerLeft:8, lowerRight:0 }); ctx.fill();
+
+        ctx.fillStyle = 'white'; ctx.font = 'bold 13px "Segoe UI"';
+        ctx.fillText(test.title.length > 28 ? test.title.substring(0,28)+'...' : test.title, x + 14, y + 25);
+
+        // ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.font = '10px "Segoe UI"';
+        // ctx.fillText(`📝 ${test.questionCount || '?'} вопросов`, x + 14, y + 48);
+
+        // ctx.textAlign = 'right';
+        // if (test.completed) { ctx.fillStyle = '#4caf50'; ctx.font = '14px "Segoe UI"'; ctx.fillText('✅ Пройден', x + width - 10, y + 25); }
+        // else if (test.hasAttempts) { ctx.fillStyle = '#ff9800'; ctx.font = '10px "Segoe UI"'; ctx.fillText('▶ Продолжить', x + width - 10, y + 25); }
+        // else { ctx.fillStyle = 'rgba(102,126,234,0.8)'; ctx.font = '10px "Segoe UI"'; ctx.fillText('▶ Пройти', x + width - 10, y + 25); }
+        // ctx.textAlign = 'start';
+
+        if (isHov) { ctx.strokeStyle = 'rgba(102,126,234,0.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x, y, width, height, 8); ctx.stroke(); }
+        ctx.shadowBlur = 0;
+    }
+
     function handleSearch() {
-        const query = document.getElementById('searchInput').value.toLowerCase();
-
-        if (!query) {
-            // Сбрасываем подсветку
-            hoveredNode = null;
-            draw();
-            return;
+        const q = document.getElementById('searchInput').value.toLowerCase();
+        if (!q) { calculateLayout(); draw(); return; }
+        const found = tests.filter(t => t.title.toLowerCase().includes(q));
+        if (found.length) {
+            const pos = testPositions.get('test_' + found[0].id);
+            if (pos) { offsetX = canvas.width/2 - pos.x*scale; offsetY = canvas.height/3 - pos.y*scale; }
         }
-
-        // Ищем первый подходящий тест и центрируемся на нем
-        for (let [key, node] of nodePositions) {
-            if (node.type === 'test' && node.test.title.toLowerCase().includes(query)) {
-                offsetX = canvas.width / 2 - (node.x + node.width / 2) * scale;
-                offsetY = canvas.height / 2 - (node.y + node.height / 2) * scale;
-                hoveredNode = node;
-                draw();
-                return;
-            }
-        }
+        draw();
     }
 
-    // Модальное окно
-    function showCreateModal() {
-        document.getElementById('testModal').classList.add('active');
-    }
-
-    function closeModal() {
-        document.getElementById('testModal').classList.remove('active');
-        document.getElementById('testForm').reset();
-    }
+    function showCreateModal() { document.getElementById('testModal').classList.add('active'); }
+    function closeModal() { document.getElementById('testModal').classList.remove('active'); document.getElementById('testForm').reset(); }
 
     document.getElementById('testForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-
-        const testData = {
-            title: document.getElementById('testTitle').value,
-            description: document.getElementById('testDescription').value,
-            topicId: parseInt(document.getElementById('testTopicId').value),
-            orderNum: parseInt(document.getElementById('testOrderNum').value) || 1
-        };
-
         try {
-            const response = await fetch(`/${contextPath}/test/api/create`, {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify(testData)
+            const r = await fetch(`/${contextPath}/test/api/create`, {
+                method: 'POST', headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({
+                    title: document.getElementById('testTitle').value,
+                    description: document.getElementById('testDescription').value,
+                    topicId: parseInt(document.getElementById('testTopicId').value),
+                    orderNum: parseInt(document.getElementById('testOrderNum').value) || 1
+                })
             });
-
-            if (response.ok) {
-                closeModal();
-                await loadData();
-            }
-        } catch (error) {
-            console.error('Ошибка создания теста:', error);
-        }
+            if (r.ok) { closeModal(); await loadData(); }
+        } catch(err) { console.error(err); }
     });
 
-    // Обработка мыши
-    canvas.addEventListener('mousedown', (e) => {
-        if (e.button === 0) {
-            isDragging = true;
-            dragStart.x = e.clientX - offsetX;
-            dragStart.y = e.clientY - offsetY;
-            canvas.style.cursor = 'grabbing';
-        }
+    canvas.addEventListener('mousedown', e => {
+        if (e.button === 0) { isDragging = true; dragStart = { x: e.clientX - offsetX, y: e.clientY - offsetY }; canvas.style.cursor = 'grabbing'; }
     });
-
-    canvas.addEventListener('mousemove', (e) => {
-        if (isDragging) {
-            offsetX = e.clientX - dragStart.x;
-            offsetY = e.clientY - dragStart.y;
-            draw();
-        } else {
-            const mouseX = (e.clientX - offsetX) / scale;
-            const mouseY = (e.clientY - offsetY) / scale;
-
-            const prevHovered = hoveredNode;
-            hoveredNode = null;
-
-            for (let [key, node] of nodePositions) {
-                if (node.type === 'test') {
-                    if (mouseX >= node.x && mouseX <= node.x + node.width &&
-                        mouseY >= node.y && mouseY <= node.y + node.height) {
-                        hoveredNode = node;
-                        break;
-                    }
-                }
+    canvas.addEventListener('mousemove', e => {
+        if (isDragging) { offsetX = e.clientX - dragStart.x; offsetY = e.clientY - dragStart.y; draw(); }
+        else {
+            const mx = (e.clientX - offsetX) / scale, my = (e.clientY - offsetY) / scale;
+            const prev = hoveredNode; hoveredNode = null;
+            for (let [, n] of testPositions) {
+                if (mx >= n.x && mx <= n.x+n.width && my >= n.y && my <= n.y+n.height) { hoveredNode = n; break; }
             }
-
-            if (prevHovered !== hoveredNode) {
-                draw();
-            }
-
+            if (prev !== hoveredNode) draw();
             canvas.style.cursor = hoveredNode ? 'pointer' : 'grab';
         }
     });
-
-    canvas.addEventListener('mouseup', () => {
-        isDragging = false;
-        canvas.style.cursor = hoveredNode ? 'pointer' : 'grab';
-    });
-
-    // Двойной клик для открытия теста
-    canvas.addEventListener('dblclick', (e) => {
-        const mouseX = (e.clientX - offsetX) / scale;
-        const mouseY = (e.clientY - offsetY) / scale;
-
-        for (let [key, node] of nodePositions) {
-            if (node.type === 'test') {
-                if (mouseX >= node.x && mouseX <= node.x + node.width &&
-                    mouseY >= node.y && mouseY <= node.y + node.height) {
-                    window.location.href = `/${contextPath}/test/attempt?testId=${node.test.id}`;
-                    return;
-                }
-            }
-        }
-    });
-
-    // Одинарный клик тоже открывает тест (для удобства)
-    canvas.addEventListener('click', (e) => {
+    canvas.addEventListener('mouseup', () => { isDragging = false; canvas.style.cursor = hoveredNode ? 'pointer' : 'grab'; });
+    canvas.addEventListener('click', e => {
         if (isDragging) return;
-
-        const mouseX = (e.clientX - offsetX) / scale;
-        const mouseY = (e.clientY - offsetY) / scale;
-
-        for (let [key, node] of nodePositions) {
-            if (node.type === 'test') {
-                if (mouseX >= node.x && mouseX <= node.x + node.width &&
-                    mouseY >= node.y && mouseY <= node.y + node.height) {
-                    window.location.href = `/${contextPath}/test/attempt?testId=${node.test.id}`;
-                    return;
-                }
+        const mx = (e.clientX - offsetX) / scale, my = (e.clientY - offsetY) / scale;
+        for (let [, n] of testPositions) {
+            if (mx >= n.x && mx <= n.x+n.width && my >= n.y && my <= n.y+n.height) {
+                window.location.href = `/${contextPath}/test/attempt?testId=${n.test.id}`;
+                return;
             }
         }
     });
-
-    // Масштабирование
-    canvas.addEventListener('wheel', (e) => {
+    canvas.addEventListener('wheel', e => {
         e.preventDefault();
-        const zoomFactor = e.deltaY > 0 ? 0.9 : 1.1;
-
-        const mouseX = e.clientX;
-        const mouseY = e.clientY;
-
-        const newScale = Math.min(Math.max(scale * zoomFactor, 0.3), 3);
-        offsetX = mouseX - (mouseX - offsetX) * (newScale / scale);
-        offsetY = mouseY - (mouseY - offsetY) * (newScale / scale);
-        scale = newScale;
-
-        draw();
+        const z = e.deltaY > 0 ? 0.9 : 1.1;
+        const ns = Math.min(Math.max(scale * z, 0.3), 3);
+        offsetX = e.clientX - (e.clientX - offsetX) * (ns / scale);
+        offsetY = e.clientY - (e.clientY - offsetY) * (ns / scale);
+        scale = ns; draw();
     });
 
-    function zoomIn() {
-        scale = Math.min(scale * 1.2, 3);
-        draw();
-    }
-
-    function zoomOut() {
-        scale = Math.max(scale / 1.2, 0.3);
-        draw();
-    }
-
+    function zoomIn() { scale = Math.min(scale * 1.2, 3); draw(); }
+    function zoomOut() { scale = Math.max(scale / 1.2, 0.3); draw(); }
     function resetView() {
         scale = 1;
         offsetX = 0;
@@ -1046,16 +527,11 @@
         draw();
     }
 
-    // Полифил для roundRect
     if (!ctx.roundRect) {
-        ctx.roundRect = function(x, y, w, h, radii) {
-            let r = typeof radii === 'number' ? radii : (radii?.upperLeft || 0);
-            if (typeof radii === 'object') {
-                r = radii.upperLeft || 0;
-            }
+        ctx.roundRect = function(x, y, w, h, r) {
+            r = typeof r === 'number' ? r : (r?.upperLeft || 0);
             ctx.beginPath();
-            ctx.moveTo(x + r, y);
-            ctx.lineTo(x + w - r, y);
+            ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y);
             ctx.quadraticCurveTo(x + w, y, x + w, y + r);
             ctx.lineTo(x + w, y + h - r);
             ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
@@ -1067,13 +543,8 @@
         };
     }
 
-    // Инициализация
-    window.addEventListener('resize', () => {
-        calculateLayout();
-        draw();
-    });
-
-    createParticles();
+    window.addEventListener('resize', () => { calculateLayout(); draw(); });
+    createStars();
     loadData();
 </script>
 </body>
