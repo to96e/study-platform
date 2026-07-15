@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <!-- EasyMDE (Markdown редактор) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.js"></script>
+
+    <!-- Highlight.js (подсветка кода) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+    <!-- Markdown парсер -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тема - База знаний</title>
+    <style>
+        * {
+            margin: 0;
+              padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar h1 {
+            font-size: 20px;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+
+        .navbar a:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .breadcrumb {
+            padding: 15px 20px;
+            background: white;
+            margin: 10px 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .breadcrumb a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .breadcrumb span {
+            color: #999;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .topic-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .topic-title {
+            font-size: 32px;
+            margin-bottom: 10px;
+            color: #333;
+            border-left: 4px solid #667eea;
+            padding-left: 20px;
+        }
+
+        .topic-description {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 20px;
+            padding-left: 24px;
+        }
+
+        .topic-content {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .topic-content h1, .topic-content h2, .topic-content h3 {
+            margin: 20px 0 10px 0;
+            color: #333;
+        }
+
+        .topic-content p {
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .topic-content ul, .topic-content ol {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+
+        .topic-content code {
+            background: #f4f4f4;
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+
+        .topic-content pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+
+        .topic-content pre code {
+            background: transparent;
+            padding: 0;
+            color: inherit;
+        }
+
+        .subtopics {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .subtopics h3 {
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        .subtopic-list {
+            list-style: none;
+        }
+
+        .subtopic-item {
+            padding: 12px 15px;
+            margin: 8px 0;
+            background: #f8f9fa;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .subtopic-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .subtopic-title {
+            font-weight: 500;
+        }
+
+        .subtopic-badge {
+            background: #667eea;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 11px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #764ba2;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .edit-form {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .edit-form h3 {
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+
+        .edit-form input,
+        .edit-form textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .edit-form textarea {
+            resize: vertical;
+            min-height: 200px;
+            font-family: monospace;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #999;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px;
+            text-align: center;
+        }
+
+        /* Стили для таблиц */
+        .topic-content table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 15px 0;
+        }
+
+        .topic-content th,
+        .topic-content td {
+            border: 1px solid #ddd;
+            padding: 8px 12px;
+            text-align: left;
+        }
+
+        .topic-content th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+
+        .topic-content tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+    </style>
+</head>
+<body>
+<div class="navbar">
+    <h1>📚 База знаний</h1>
+    <div>
+        <form action="/study-platform/topics/search" method="get" style="display: inline-block; margin-right: 15px;">
+            <input type="text" name="q" placeholder="Поиск..." style="padding: 5px 10px; border-radius: 4px; border: none;">
+            <button type="submit" style="padding: 5px 10px; border-radius: 4px; border: none; background: white; color: #667eea;">🔍</button>
+        </form>
+        <a href="/study-platform/admin.html">📝 Управление</a>
+        <a href="/study-platform/topics">🗺️ Карта</a>
+    </div>
+</div>
+
+<div class="breadcrumb" id="breadcrumb">
+    <!-- Хлебные крошки -->
+</div>
+
+<div class="container">
+    <div id="topicContent">
+        <div class="loading">Загрузка...</div>
+    </div>
+</div>
+
+<script>
+    const contextPath = '/study-platform';
+    let currentTopic = null;
+    let isEditMode = false;
+    let easyMDE = null;
+    let markedInstance = null;
+
+    // Инициализация marked с настройками
+    function initMarked() {
+        if (typeof marked !== 'undefined') {
+            // Настройки marked
+            marked.setOptions({
+                highlight: function(code, language) {
+                    if (language && hljs.getLanguage(language)) {
+                        try {
+                            return hljs.highlight(code, { language: language }).value;
+                        } catch (e) {
+                            return code;
+                        }
+                    }
+                    return code;
+                },
+                breaks: true,
+                gfm: true
+            });
+            markedInstance = marked;
+        }
+    }
+
+    // Получаем ID темы из URL
+    function getTopicId() {
+        const path = window.location.pathname;
+        const match = path.match(/\/topic\/(\d+)/);
+        return match ? match[1] : null;
+    }
+
+    // Загрузка темы
+    async function loadTopic() {
+        const topicId = getTopicId();
+        if (!topicId) {
+            showError('ID темы не указан');
+            return;
+        }
+
+        try {
+            const response = await fetch(`${contextPath}/topics/api/${topicId}`);
+            if (!response.ok) {
+                if (response.status === 404) {
+                    showError('Тема не найдена');
+                } else {
+                    throw new Error('Ошибка загрузки');
+                }
+                return;
+            }
+
+            currentTopic = await response.json();
+            renderTopic();
+            renderBreadcrumb();
+        } catch (error) {
+            console.error('Ошибка:', error);
+            showError('Не удалось загрузить тему');
+        }
+    }
+
+    // Рендер Markdown в HTML
+    function renderMarkdown(markdownText) {
+        if (!markdownText) return '<em>Содержание пока не добавлено...</em>';
+
+        try {
+            if (markedInstance) {
+                // Используем parse для асинхронной работы, но для простоты используем synchronous
+                const html = markedInstance.parse(markdownText);
+                return html;
+            } else {
+                // Fallback если marked не загрузился
+                return `<pre>${escapeHtml(markdownText)}</pre>`;
+            }
+        } catch (error) {
+            console.error('Ошибка парсинга Markdown:', error);
+            return `<pre>${escapeHtml(markdownText)}</pre>`;
+        }
+    }
+
+    // Отображение темы
+    function renderTopic() {
+        const container = document.getElementById('topicContent');
+
+        if (!currentTopic) {
+            container.innerHTML = '<div class="error">Тема не найдена</div>';
+            return;
+        }
+
+        // Обрабатываем контент
+        const renderedContent = renderMarkdown(currentTopic.content || '');
+
+        container.innerHTML = `
+            <div class="topic-card" id="topicCard">
+                <div class="topic-title">${escapeHtml(currentTopic.title)}</div>
+                <div class="topic-description">${escapeHtml(currentTopic.description || 'Нет описания')}</div>
+                <div class="topic-content" id="topicContentBody">
+                    ${renderedContent}
+                </div>
+                <div class="actions">
+                    <button class="btn btn-primary" onclick="toggleEditMode()">✏️ Редактировать</button>
+                    <button class="btn ${currentTopic.completed ? 'btn-secondary' : 'btn-primary'}" onclick="toggleComplete()">
+                        ${currentTopic.completed ? '🔄 Отметить как непройденное' : '✅ Отметить как пройденное'}
+                    </button>
+                    <button class="btn btn-danger" onclick="deleteTopic()">🗑️ Удалить</button>
+                </div>
+            </div>
+            <div class="edit-form" id="editForm" style="display: none;">
+                <h3>Редактирование темы</h3>
+                <input type="text" id="editTitle" value="${escapeHtml(currentTopic.title)}" placeholder="Название">
+                <textarea id="editDescription" placeholder="Описание">${escapeHtml(currentTopic.description || '')}</textarea>
+                <textarea id="editContent">${escapeHtml(currentTopic.content || '')}</textarea>
+                <div class="actions">
+                    <button class="btn btn-primary" onclick="saveTopic()">💾 Сохранить</button>
+                    <button class="btn btn-secondary" onclick="toggleEditMode()">❌ Отмена</button>
+                </div>
+            </div>
+            <div class="subtopics" id="subtopicsBlock">
+                <h3>📁 Подтемы (${currentTopic.children ? currentTopic.children.length : 0})</h3>
+                ${renderSubtopics(currentTopic.children || [])}
+            </div>
+        `;
+
+        // Подсветка кода после рендера
+        if (typeof hljs !== 'undefined') {
+            document.querySelectorAll('#topicContentBody pre code').forEach((block) => {
+                hljs.highlightElement(block);
+            });
+        }
+    }
+
+    // Отображение списка подтем
+    function renderSubtopics(children) {
+        if (!children || children.length === 0) {
+            return '<p style="color:#999; text-align:center; padding:20px;">Нет подтем. Создайте их в панели управления.</p>';
+        }
+
+        let html = '<ul class="subtopic-list">';
+        for (let child of children) {
+            html += `
+                <li class="subtopic-item" onclick="location.href='/study-platform/topics/topic/${child.id}'">
+                    <span class="subtopic-title">📄 ${escapeHtml(child.title)}</span>
+                    <span class="subtopic-badge">${child.children ? child.children.length + ' подтем' : 'нет подтем'}</span>
+                </li>
+            `;
+        }
+        html += '</ul>';
+        return html;
+    }
+
+    // Хлебные крошки
+    async function renderBreadcrumb() {
+        const breadcrumb = document.getElementById('breadcrumb');
+        const ancestors = await getAncestors(currentTopic);
+
+        let html = '📍 ';
+        for (let i = 0; i < ancestors.length; i++) {
+            const a = ancestors[i];
+            if (i === ancestors.length - 1) {
+                html += `<span>${escapeHtml(a.title)}</span>`;
+            } else {
+                html += `<a href="/study-platform/topics/topic/${a.id}">${escapeHtml(a.title)}</a> > `;
+            }
+        }
+        breadcrumb.innerHTML = html;
+    }
+
+    // Получение всех родителей темы
+    async function getAncestors(topic) {
+        const ancestors = [];
+        let current = topic;
+
+        // Собираем родителей
+        const parents = [];
+        let temp = current;
+        while (temp && temp.parentId) {
+            parents.unshift(temp.parentId);
+            try {
+                const response = await fetch(`${contextPath}/topics/api/${temp.parentId}`);
+                if (response.ok) {
+                    temp = await response.json();
+                } else {
+                    break;
+                }
+            } catch (error) {
+                break;
+            }
+        }
+
+        // Добавляем текущую тему в конец
+        ancestors.push(topic);
+        return ancestors;
+    }
+
+    // Режим редактирования
+    function toggleEditMode() {
+        isEditMode = !isEditMode;
+        const card = document.getElementById('topicCard');
+        const form = document.getElementById('editForm');
+
+        if (isEditMode) {
+            if (card) card.style.display = 'none';
+            if (form) form.style.display = 'block';
+
+            // Если редактор ещё не создан — создаём
+            if (!easyMDE) {
+                const textarea = document.getElementById('editContent');
+                if (textarea) {
+                    easyMDE = new EasyMDE({
+                        element: textarea,
+                        placeholder: 'Введите текст с использованием Markdown...',
+                        spellChecker: false,
+                        toolbar: [
+                            'bold', 'italic', 'heading', '|',
+                            'code', 'quote', 'unordered-list', 'ordered-list', '|',
+                            'link', 'table', '|',
+                            'preview', 'side-by-side', 'fullscreen', '|',
+                            'guide'
+                        ]
+                    });
+                }
+            }
+        } else {
+            if (card) card.style.display = 'block';
+            if (form) form.style.display = 'none';
+            // Не удаляем редактор, чтобы сохранить состояние при отмене
+        }
+    }
+
+    // Сохранение темы
+    async function saveTopic() {
+        const newTitle = document.getElementById('editTitle').value;
+        const newDescription = document.getElementById('editDescription').value;
+
+        // Берём Markdown из редактора
+        let newContent = '';
+        if (easyMDE) {
+            newContent = easyMDE.value();
+        } else {
+            newContent = document.getElementById('editContent').value;
+        }
+
+        const topicId = getTopicId();
+
+        const formData = new URLSearchParams();
+        formData.append('id', topicId);
+        formData.append('title', newTitle);
+        formData.append('description', newDescription);
+        formData.append('content', newContent);
+        formData.append('parentId', currentTopic.parentId || '');
+        formData.append('orderNum', currentTopic.orderNum || '0');
+
+        try {
+            const response = await fetch(`${contextPath}/topics/topic/${topicId}/update`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: formData
+            });
+
+            if (response.ok) {
+                toggleEditMode();
+                await loadTopic();
+            } else {
+                const errorText = await response.text();
+                alert('Ошибка при сохранении: ' + errorText);
+            }
+        } catch (error) {
+            console.error('Ошибка:', error);
+            alert('Ошибка при сохранении');
+        }
+    }
+
+    // Переключение статуса завершения
+    async function toggleComplete() {
+        try {
+            const response = await fetch(`${contextPath}/topics/complete`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: `id=${currentTopic.id}`
+            });
+
+            if (response.ok) {
+                await loadTopic();
+            } else {
+                alert('Ошибка при изменении статуса');
+            }
+        } catch (error) {
+            console.error('Ошибка:', error);
+            alert('Ошибка при изменении статуса');
+        }
+    }
+
+    // Удаление темы
+    async function deleteTopic() {
+        if (!confirm('Удалить тему? Все подтемы тоже будут удалены!')) return;
+
+        try {
+            const response = await fetch(`${contextPath}/topics/delete?id=${currentTopic.id}`, {
+                method: 'DELETE'
+            });
+
+            if (response.ok) {
+                // Возвращаемся к родителю или на главную
+                if (currentTopic.parentId) {
+                    location.href = `/study-platform/topics/topic/${currentTopic.parentId}`;
+                } else {
+                    location.href = `/study-platform/admin.html`;
+                }
+            } else {
+                alert('Ошибка при удалении');
+            }
+        } catch (error) {
+            console.error('Ошибка:', error);
+            alert('Ошибка при удалении');
+        }
+    }
+
+    // Экранирование HTML
+    function escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // Показать ошибку
+    function showError(message) {
+        const container = document.getElementById('topicContent');
+        if (container) {
+            container.innerHTML = `<div class="error">❌ ${message}</div>`;
+        }
+    }
+
+    // Инициализация при загрузке страницы
+    document.addEventListener('DOMContentLoaded', () => {
+        initMarked();
+        loadTopic();
+    });
+</script>
+</body>
+</html>

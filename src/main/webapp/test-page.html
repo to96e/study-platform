@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Прохождение теста</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+
+        .question-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+            transition: border-color 0.3s;
+        }
+
+        .question-card.correct-answer {
+            border-left-color: #4caf50;
+            background: #f0f8f0;
+        }
+
+        .question-card.wrong-answer {
+            border-left-color: #f44336;
+            background: #fff5f5;
+        }
+
+        .question-number {
+            font-size: 14px;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .points-badge {
+            background: #667eea;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        .question-text {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .code-snippet {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .option:hover:not(.disabled) {
+            border-color: #667eea;
+            background: #f0f0ff;
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: #e8e8ff;
+        }
+
+        .option.correct {
+            border-color: #4caf50 !important;
+            background: #e8f5e9 !important;
+        }
+
+        .option.incorrect {
+            border-color: #f44336 !important;
+            background: #ffebee !important;
+        }
+
+        .option.disabled {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        .option input[type="radio"],
+        .option input[type="checkbox"] {
+            margin-right: 10px;
+        }
+
+        .option-icon {
+            position: absolute;
+            right: 15px;
+            font-size: 20px;
+            display: none;
+        }
+
+        .option.correct .option-icon.correct-icon,
+        .option.incorrect .option-icon.wrong-icon {
+            display: block;
+        }
+
+        .fill-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .fill-input:focus {
+            border-color: #667eea;
+        }
+
+        .fill-input.correct {
+            border-color: #4caf50 !important;
+            background: #e8f5e9 !important;
+        }
+
+        .fill-input.incorrect {
+            border-color: #f44336 !important;
+            background: #ffebee !important;
+        }
+
+        .feedback-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .feedback-box.show {
+            display: block;
+        }
+
+        .feedback-box.correct {
+            background: #e8f5e9;
+            border: 1px solid #4caf50;
+            color: #2e7d32;
+        }
+
+        .feedback-box.incorrect {
+            background: #ffebee;
+            border: 1px solid #f44336;
+            color: #c62828;
+        }
+
+        .feedback-box .feedback-title {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .feedback-box .explanation {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(0,0,0,0.1);
+            font-style: italic;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-check {
+            background: #4caf50;
+            color: white;
+            margin-right: 10px;
+        }
+
+        .btn-check:hover:not(:disabled) {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .result {
+            text-align: center;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+
+        .score {
+            font-size: 48px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0;
+        }
+
+        .score-details {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 20px 0;
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-item .value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .score-item .label {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 18px;
+            color: white;
+        }
+
+        .result-questions {
+            text-align: left;
+            margin-top: 20px;
+        }
+
+        .result-question {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .result-question.correct {
+            background: #e8f5e9;
+        }
+
+        .result-question.incorrect {
+            background: #ffebee;
+        }
+
+        /* ========== SEQUENCE STYLES ========== */
+        .sequence-container {
+            margin: 15px 0;
+        }
+
+        .sortable-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sortable-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            margin: 5px 0;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: grab;
+            transition: all 0.3s;
+            user-select: none;
+        }
+
+        .sortable-item:hover {
+            border-color: #667eea;
+            background: #f0f0ff;
+        }
+
+        .sortable-item.dragging {
+            opacity: 0.5;
+            border-color: #667eea;
+            background: #e8e8ff;
+        }
+
+        .sortable-item.drag-over {
+            border-color: #4caf50;
+            background: #e8f5e9;
+            transform: scale(1.02);
+        }
+
+        .sortable-item.correct {
+            border-color: #4caf50 !important;
+            background: #e8f5e9 !important;
+        }
+
+        .sortable-item.incorrect {
+            border-color: #f44336 !important;
+            background: #ffebee !important;
+        }
+
+        .drag-handle {
+            margin-right: 10px;
+            color: #999;
+            font-size: 20px;
+            cursor: grab;
+        }
+    </style>
+</head>
+<body>
+<div id="app">
+    <div class="loading" id="loading">
+        Загрузка теста...
+    </div>
+
+    <div class="container" id="testContainer" style="display: none;">
+        <div class="header">
+            <h1 id="testTitle">Тест</h1>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+            <div id="questionCounter">Вопрос 0 из 0</div>
+        </div>
+
+        <div id="questionContainer"></div>
+
+        <div class="buttons">
+            <button class="btn btn-check" id="checkBtn" onclick="checkAnswer()" disabled>
+                ✓ Проверить
+            </button>
+            <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" disabled>
+                Далее →
+            </button>
+        </div>
+
+        <div id="resultContainer" style="display: none;"></div>
+    </div>
+</div>
+
+<script>
+    console.log('=== test-page.html loaded ===');
+
+    const contextPath = window.location.pathname.split('/')[1];
+    const urlParams = new URLSearchParams(window.location.search);
+    const testId = urlParams.get('testId');
+    const userId = 1;
+
+    let attemptId = null;
+    let questions = [];
+    let currentQuestionIndex = 0;
+    let answers = new Map();
+    let currentQuestionAnswered = false;
+
+    // ==================== ИНИЦИАЛИЗАЦИЯ ====================
+    async function startTest() {
+        try {
+            showLoading(true);
+
+            const startResp = await fetch(`/${contextPath}/test/api/start?testId=${testId}&userId=${userId}`);
+            if (!startResp.ok) throw new Error(`Failed to start test: ${startResp.status}`);
+
+            const attempt = await startResp.json();
+            attemptId = attempt.id;
+
+            const questionsResp = await fetch(`/${contextPath}/test/api/questions/${testId}`);
+            if (!questionsResp.ok) throw new Error(`Failed to load questions: ${questionsResp.status}`);
+
+            questions = await questionsResp.json();
+            if (questions.length === 0) throw new Error('No questions found');
+
+            showLoading(false);
+            document.getElementById('testContainer').style.display = 'block';
+            showQuestion(0);
+        } catch (error) {
+            showLoading(false);
+            document.getElementById('loading').innerHTML = `<div class="error">Ошибка загрузки: ${error.message}</div>`;
+        }
+    }
+
+    function showLoading(show) {
+        document.getElementById('loading').style.display = show ? 'block' : 'none';
+    }
+
+    // ==================== ОТОБРАЖЕНИЕ ВОПРОСА ====================
+    function showQuestion(index) {
+        currentQuestionIndex = index;
+        currentQuestionAnswered = false;
+        const question = questions[index];
+        const savedAnswer = answers.get(question.id);
+
+        document.getElementById('progressFill').style.width = ((index + 1) / questions.length * 100) + '%';
+        document.getElementById('questionCounter').textContent = `Вопрос ${index + 1} из ${questions.length}`;
+
+        const checkBtn = document.getElementById('checkBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        checkBtn.style.display = 'inline-block';
+        checkBtn.disabled = true;
+        checkBtn.textContent = '✓ Проверить';
+        nextBtn.disabled = true;
+        nextBtn.textContent = index === questions.length - 1 ? 'Завершить тест ✅' : 'Далее →';
+
+        document.getElementById('questionContainer').innerHTML = renderQuestion(question, savedAnswer);
+
+        if (savedAnswer) {
+            showAnsweredState(question, savedAnswer);
+        } else {
+            setTimeout(() => enableCheckButton(question), 100);
+        }
+    }
+
+    function renderQuestion(question, savedAnswer) {
+        let html = `<div class="question-card" id="questionCard">
+            <div class="question-number">
+                <span>${getTypeLabel(question.type)} • ${getDifficultyLabel(question.difficulty)}</span>
+                <span class="points-badge">${question.points} балл(ов)</span>
+            </div>
+            <div class="question-text">${question.text}</div>`;
+
+        if (question.codeSnippet) {
+            html += `<div class="code-snippet">${escapeHtml(question.codeSnippet)}</div>`;
+        }
+
+        if (question.type === 'sequence') {
+            html += renderSequenceOptions(question, savedAnswer);
+        } else if (question.type === 'fill_gap') {
+            html += renderFillGapInput(question, savedAnswer);
+        } else {
+            html += renderChoiceOptions(question, savedAnswer);
+        }
+
+        if (savedAnswer) {
+            const cls = savedAnswer.isCorrect ? 'correct' : 'incorrect';
+            const title = savedAnswer.isCorrect ? '✅ Правильно!' : '❌ Неправильно';
+            html += `<div class="feedback-box ${cls} show">
+                <div class="feedback-title">${title}</div>
+                ${savedAnswer.feedback ? `<p>${savedAnswer.feedback}</p>` : ''}
+                <div class="explanation">${question.explanation || ''}</div>
+            </div>`;
+        }
+
+        html += '</div>';
+        return html;
+    }
+
+    function renderChoiceOptions(question, savedAnswer) {
+        const inputType = question.type === 'multiple_choice' ? 'checkbox' : 'radio';
+        const name = 'q_' + question.id;
+        let html = '<div class="options">';
+
+        question.answerOptions.forEach(option => {
+            let isChecked = false, cls = '';
+            if (savedAnswer) {
+                if (question.type === 'multiple_choice') {
+                    isChecked = savedAnswer.answer.split(',').map(Number).includes(option.id);
+                } else {
+                    isChecked = savedAnswer.answer === option.text;
+                }
+                if (option.correct) cls = 'correct';
+                else if (isChecked && !option.correct) cls = 'incorrect';
+            }
+
+            html += `<label class="option ${isChecked ? 'selected' : ''} ${cls} ${savedAnswer ? 'disabled' : ''}">
+                <input type="${inputType}" name="${name}" value="${escapeHtml(option.text)}"
+                       data-option-id="${option.id}" ${isChecked ? 'checked' : ''} ${savedAnswer ? 'disabled' : ''}>
+                <span>${option.orderNum}) ${option.text}</span>
+                <span class="option-icon correct-icon">✓</span>
+                <span class="option-icon wrong-icon">✗</span>
+            </label>`;
+        });
+
+        html += '</div>';
+        return html;
+    }
+
+    function renderFillGapInput(question, savedAnswer) {
+        const val = savedAnswer ? savedAnswer.answer : '';
+        const cls = savedAnswer ? (savedAnswer.isCorrect ? 'correct' : 'incorrect') : '';
+        return `<div class="options">
+            <input type="text" class="fill-input ${cls}" id="textAnswer"
+                   placeholder="Введите ответ..." value="${escapeHtml(val)}" ${savedAnswer ? 'disabled' : ''}>
+        </div>`;
+    }
+
+    function renderSequenceOptions(question, savedAnswer) {
+        let items = [...question.answerOptions];
+        if (savedAnswer) {
+            const order = savedAnswer.answer.split(',');
+            items.sort((a, b) => order.indexOf(a.orderNum) - order.indexOf(b.orderNum));
+        }
+
+        let html = '<div class="sequence-container">';
+        html += '<ul class="sortable-list" id="sortableList">';
+
+        items.forEach(item => {
+            html += `<li class="sortable-item" draggable="${!savedAnswer}"
+                          data-value="${item.orderNum}" data-id="${item.id}">
+                <span class="drag-handle">⋮⋮</span>
+                <span>${item.orderNum}) ${escapeHtml(item.text)}</span>
+            </li>`;
+        });
+
+        html += '</ul>';
+        if (!savedAnswer) {
+            html += '<p style="color:#999;font-size:12px;margin-top:10px;">Перетаскивайте элементы для изменения порядка</p>';
+        }
+        html += '</div>';
+
+        if (!savedAnswer) setTimeout(() => initDragAndDrop(), 100);
+        return html;
+    }
+
+    // ==================== DRAG & DROP ====================
+    let draggedItem = null;
+
+    function initDragAndDrop() {
+        document.querySelectorAll('.sortable-item').forEach(item => {
+            item.addEventListener('dragstart', e => { draggedItem = item; item.classList.add('dragging'); });
+            item.addEventListener('dragend', e => { item.classList.remove('dragging'); draggedItem = null;
+                document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+                document.getElementById('checkBtn').disabled = false; });
+            item.addEventListener('dragover', e => e.preventDefault());
+            item.addEventListener('dragenter', e => item.classList.add('drag-over'));
+            item.addEventListener('dragleave', e => item.classList.remove('drag-over'));
+            item.addEventListener('drop', function(e) {
+                e.preventDefault(); this.classList.remove('drag-over');
+                if (draggedItem !== this) {
+                    const list = document.getElementById('sortableList');
+                    const items = [...list.querySelectorAll('.sortable-item')];
+                    const from = items.indexOf(draggedItem), to = items.indexOf(this);
+                    list.insertBefore(draggedItem, from < to ? this.nextSibling : this);
+                }
+            });
+        });
+        document.getElementById('checkBtn').disabled = false;
+    }
+
+    // ==================== ПОЛУЧЕНИЕ ОТВЕТА ====================
+    function getCurrentAnswer(question) {
+        if (question.type === 'fill_gap') {
+            const input = document.getElementById('textAnswer');
+            return input ? input.value.trim() : null;
+        }
+        if (question.type === 'sequence') {
+            return [...document.querySelectorAll('.sortable-item')].map(el => el.dataset.value).join(',');
+        }
+        if (question.type === 'multiple_choice') {
+            const checked = document.querySelectorAll(`input[name="q_${question.id}"]:checked`);
+            return checked.length ? [...checked].map(cb => cb.dataset.optionId).join(',') : null;
+        }
+        // single_choice, code_analysis
+        const selected = document.querySelector(`input[name="q_${question.id}"]:checked`);
+        return selected ? selected.value.trim() : null;
+    }
+
+    // ==================== ПРОВЕРКА ОТВЕТА ====================
+    function checkAnswerLocally(question, userAnswer) {
+        let isCorrect = false, feedback = '', errorType = null;
+        const options = question.answerOptions || [];
+
+        if (question.type === 'fill_gap') {
+            isCorrect = question.expectedAnswer &&
+                userAnswer.toLowerCase().trim() === question.expectedAnswer.toLowerCase().trim();
+            feedback = isCorrect ? '✅ Правильно!' : `❌ Правильный ответ: ${question.expectedAnswer}`;
+        }
+        else if (question.type === 'sequence') {
+            if (question.expectedAnswer) {
+                const expected = question.expectedAnswer.split(',').map(s => s.trim());
+                const user = userAnswer.split(',').map(s => s.trim());
+                isCorrect = expected.length === user.length && expected.every((v, i) => v === user[i]);
+                feedback = isCorrect ? '' : `Ожидался порядок: ${question.expectedAnswer}`;
+            }
+        }
+        else if (question.type === 'multiple_choice') {
+            const selectedIds = userAnswer.split(',').map(Number);
+            const correctIds = options.filter(o => o.correct).map(o => o.id);
+            isCorrect = selectedIds.length === correctIds.length && selectedIds.every(id => correctIds.includes(id));
+            if (!isCorrect) {
+                const missing = options.filter(o => o.correct && !selectedIds.includes(o.id));
+                const extra = options.filter(o => !o.correct && selectedIds.includes(o.id));
+                feedback = [];
+                if (missing.length) feedback.push('Не выбраны: ' + missing.map(o => o.text).join('; '));
+                if (extra.length) feedback.push('Лишние: ' + extra.map(o => o.text).join('; '));
+                feedback = feedback.join('. ');
+                errorType = extra[0]?.errorType || null;
+            } else {
+                feedback = '✅ Верно!';
+            }
+        }
+        else {
+            // single_choice, code_analysis
+            const selected = options.find(o => o.text === userAnswer);
+            if (selected) {
+                isCorrect = selected.correct;
+                feedback = selected.feedback || (isCorrect ? '✅ Верно!' : '❌ Неверно!');
+                errorType = selected.errorType;
+            }
+        }
+
+        return { isCorrect, feedback, errorType };
+    }
+
+    async function checkAnswer() {
+        const question = questions[currentQuestionIndex];
+        const answer = getCurrentAnswer(question);
+
+        if (!answer) { alert('Выберите вариант ответа'); return; }
+
+        const checkBtn = document.getElementById('checkBtn');
+        checkBtn.disabled = true;
+        checkBtn.textContent = '⏳ Проверка...';
+
+        // Отправляем на сервер
+        await submitToServer(question.id, answer);
+
+        // Проверяем локально
+        const result = checkAnswerLocally(question, answer);
+
+        answers.set(question.id, { answer, ...result });
+        currentQuestionAnswered = true;
+
+        showAnsweredState(question, answers.get(question.id));
+
+        document.getElementById('nextBtn').disabled = false;
+        checkBtn.style.display = 'none';
+    }
+
+    async function submitToServer(questionId, response) {
+        try {
+            const fd = new URLSearchParams();
+            fd.append('attemptId', attemptId);
+            fd.append('questionId', questionId);
+            fd.append('response', response);
+            await fetch(`/${contextPath}/test/api/submit`, { method: 'POST', body: fd });
+        } catch(e) { console.error('Submit error:', e); }
+    }
+
+    function showAnsweredState(question, savedAnswer) {
+        document.getElementById('checkBtn').style.display = 'none';
+        document.getElementById('nextBtn').disabled = false;
+
+        const container = document.getElementById('questionContainer');
+        container.innerHTML = renderQuestion(question, savedAnswer);
+
+        const card = container.querySelector('#questionCard');
+        if (card) card.classList.add(savedAnswer.isCorrect ? 'correct-answer' : 'wrong-answer');
+
+        // Подсветка sequence
+        if (question.type === 'sequence' && question.expectedAnswer) {
+            const expected = question.expectedAnswer.split(',').map(s => s.trim());
+            container.querySelectorAll('.sortable-item').forEach((item, i) => {
+                item.classList.add(item.dataset.value === expected[i] ? 'correct' : 'incorrect');
+                item.draggable = false;
+                item.style.cursor = 'default';
+            });
+        }
+    }
+
+    // ==================== НАВИГАЦИЯ ====================
+    function nextQuestion() {
+        if (currentQuestionIndex < questions.length - 1) {
+            showQuestion(currentQuestionIndex + 1);
+        } else {
+            finishTest();
+        }
+    }
+
+    async function finishTest() {
+        if (!confirm('Завершить тест?')) return;
+
+        const resp = await fetch(`/${contextPath}/test/api/finish`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({ attemptId })
+        });
+        const result = await resp.json();
+        showResult(result);
+    }
+
+    function showResult(result) {
+        document.getElementById('questionContainer').style.display = 'none';
+        document.querySelector('.buttons').style.display = 'none';
+
+        const total = questions.length;
+        const correct = [...answers.values()].filter(a => a.isCorrect).length;
+        const maxPoints = questions.reduce((s, q) => s + (q.points || 1), 0);
+
+        document.getElementById('resultContainer').style.display = 'block';
+        document.getElementById('resultContainer').innerHTML = `
+            <div class="result">
+                <h2>🎉 Тест завершен!</h2>
+                <div class="score">${result.score || 0} / ${maxPoints} баллов</div>
+                <div class="score-details">
+                    <div class="score-item"><div class="value" style="color:#4caf50">${correct}</div><div class="label">Правильно</div></div>
+                    <div class="score-item"><div class="value" style="color:#f44336">${total - correct}</div><div class="label">Неправильно</div></div>
+                    <div class="score-item"><div class="value" style="color:#667eea">${Math.round(correct/total*100)}%</div><div class="label">Процент</div></div>
+                </div>
+                <button class="btn btn-primary" onclick="location.href='/${contextPath}/'" style="margin-top:20px;">← К тестам</button>
+            </div>`;
+    }
+
+    // ==================== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ====================
+    function enableCheckButton(question) {
+        const btn = document.getElementById('checkBtn');
+        if (question.type === 'sequence') { btn.disabled = false; return; }
+        if (question.type === 'fill_gap') {
+            const input = document.querySelector('.fill-input');
+            input?.addEventListener('input', () => btn.disabled = !input.value.trim());
+            btn.disabled = !input?.value.trim();
+            return;
+        }
+        const inputs = document.querySelectorAll('input[type="radio"], input[type="checkbox"]');
+        inputs.forEach(inp => inp.addEventListener('change', () => {
+            btn.disabled = !document.querySelector(`input[name="q_${question.id}"]:checked`);
+        }));
+        btn.disabled = !document.querySelector(`input[name="q_${question.id}"]:checked`);
+    }
+
+    function getTypeLabel(t) {
+        const m = { single_choice:'📋 Один ответ', multiple_choice:'📋 Несколько', fill_gap:'✍️ Ввод',
+            code_analysis:'💻 Код', sequence:'🔢 Порядок' };
+        return m[t] || t;
+    }
+    function getDifficultyLabel(d) {
+        const m = { basic:'🟢 Базовый', applied:'🟡 Прикладной', analytical:'🔴 Аналитический' };
+        return m[d] || d;
+    }
+    function escapeHtml(text) {
+        if (!text) return '';
+        const d = document.createElement('div');
+        d.textContent = text;
+        return d.innerHTML;
+    }
+
+    // Запуск
+    if (!testId) {
+        document.getElementById('loading').innerHTML = '<div class="error">Не указан ID теста</div>';
+    } else {
+        startTest();
+    }
+</script>
+</body>
+</html>

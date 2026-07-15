@@ -1,0 +1,137 @@
+[
+  {
+    "test_title": "Map, Comparable/Comparator и обход элементов",
+    "test_description": "Проверка понимания Map (особенно HashMap и TreeMap), различий между Comparable и Comparator, а также работы итератора. Содержит вопросы на отработку ошибок из Теста 1.",
+    "order_num": 2,
+    "questions": [
+      {
+        "type": "single_choice",
+        "difficulty": "basic",
+        "text": "Как HashMap обрабатывает коллизии (ситуацию, когда у разных ключей одинаковый hashCode)?",
+        "code_snippet": null,
+        "options": [
+          {"text": "Перезаписывает старый ключ новым.", "is_correct": false, "feedback": "Это не так, ключи разные.", "error_type": null, "order_num": "A"},
+          {"text": "Хранит оба ключа в одном bucket'е, используя связанный список или красно-черное дерево.", "is_correct": true, "feedback": "Верно. С Java 8 связный список преобразуется в дерево для производительности.", "error_type": null, "order_num": "B"},
+          {"text": "Вычисляет новый hashCode для второго ключа.", "is_correct": false, "feedback": "hashCode пересчитываться не будет.", "error_type": "hashcode_myth", "order_num": "C"},
+          {"text": "Выбрасывает исключение.", "is_correct": false, "feedback": "Исключения не будет.", "error_type": null, "order_num": "D"}
+        ],
+        "explanation": "HashMap использует метод цепочек: элементы с одинаковым хешем хранятся в одной корзине в виде списка или RB-дерева."
+      },
+      {
+        "type": "multiple_choice",
+        "difficulty": "applied",
+        "text": "Какие утверждения о TreeMap ВЕРНЫ? (Выберите 2)",
+        "code_snippet": null,
+        "options": [
+          {"text": "TreeMap сортирует ключи при итерации.", "is_correct": true, "feedback": "Да, это его главная особенность. Сортировка по ключам.", "error_type": null, "order_num": "A"},
+          {"text": "TreeMap позволяет использовать null в качестве ключа.", "is_correct": false, "feedback": "TreeMap НЕ допускает null-ключи, так как для сравнения вызывается compareTo/Comparator, что приведет к NullPointerException.", "error_type": "null_handling", "order_num": "B"},
+          {"text": "TreeMap основан на красно-черном дереве.", "is_correct": true, "feedback": "Верно, что обеспечивает логарифмическое время для основных операций.", "error_type": null, "order_num": "C"},
+          {"text": "TreeMap обычно быстрее HashMap для операций get/put.", "is_correct": false, "feedback": "HashMap дает O(1) в среднем, TreeMap — O(log n). HashMap быстрее.", "error_type": "complexity_misunderstanding", "order_num": "D"}
+        ],
+        "explanation": "TreeMap реализует интерфейс SortedMap и хранит ключи в отсортированном порядке, не допуская null-ключи."
+      },
+      {
+        "type": "code_analysis",
+        "difficulty": "analytical",
+        "text": "Что выведет этот код?",
+        "code_snippet": "Map<String, Integer> map = new HashMap<>();\nmap.put(\"Apple\", 1);\nmap.put(\"Banana\", 2);\nmap.put(\"Apple\", 3);\nSystem.out.println(map.get(\"Apple\"));",
+        "options": [
+          {"text": "1", "is_correct": false, "feedback": "Значение было перезаписано.", "error_type": null, "order_num": "A"},
+          {"text": "3", "is_correct": true, "feedback": "Ключи в Map уникальны. Второй put(\"Apple\", 3) заменил значение 1 на 3.", "error_type": null, "order_num": "B"},
+          {"text": "Ошибка времени выполнения", "is_correct": false, "feedback": "Ошибки не будет.", "error_type": null, "order_num": "C"},
+          {"text": "null", "is_correct": false, "feedback": "Ключ 'Apple' существует.", "error_type": null, "order_num": "D"}
+        ],
+        "explanation": "Map.replace или просто put с тем же ключом перезаписывает старое значение."
+      },
+      {
+        "type": "single_choice",
+        "difficulty": "applied",
+        "text": "Когда нужно использовать интерфейс Comparable, а когда Comparator?",
+        "code_snippet": null,
+        "options": [
+          {"text": "Comparable для множества вариантов сортировок, Comparator для одного.", "is_correct": false, "feedback": "Все наоборот.", "error_type": "comparable_comparator_confusion", "order_num": "A"},
+          {"text": "Comparable определяет «естественный» порядок (внутри класса), Comparator — внешние стратегии сортировки.", "is_correct": true, "feedback": "Comparable реализуется самим классом (compareTo), а Comparator можно передать извне.", "error_type": null, "order_num": "B"},
+          {"text": "Comparator быстрее, чем Comparable.", "is_correct": false, "feedback": "Производительность зависит от реализации, а не от интерфейса.", "error_type": null, "order_num": "C"},
+          {"text": "Comparable работает только с TreeSet.", "is_correct": false, "feedback": "Comparable используется везде, где требуется сортировка (например, Collections.sort).", "error_type": "comparable_comparator_confusion", "order_num": "D"}
+        ],
+        "explanation": "Comparable реализуется один раз и дает «естественный» порядок. Comparator’ов может быть много и они не требуют модификации класса."
+      },
+      {
+        "type": "code_analysis",
+        "difficulty": "applied",
+        "text": "Какая ошибка скрыта в этом коде при удалении элемента из списка во время итерации?",
+        "code_snippet": "List<String> list = new ArrayList<>(List.of(\"A\", \"B\", \"C\"));\nfor (String s : list) {\n    if (\"B\".equals(s)) {\n        list.remove(s);\n    }\n}",
+        "options": [
+          {"text": "ConcurrentModificationException", "is_correct": true, "feedback": "Прямое удаление через list.remove() внутри for-each приводит к этому исключению почти всегда (кроме случаев, когда элемент предпоследний — тогда повезет).", "error_type": "concurrent_modification", "order_num": "A"},
+          {"text": "IndexOutOfBoundsException", "is_correct": false, "feedback": "Выхода за пределы нет.", "error_type": null, "order_num": "B"},
+          {"text": "NullPointerException", "is_correct": false, "feedback": "Null здесь нет.", "error_type": null, "order_num": "C"},
+          {"text": "Код работает корректно.", "is_correct": false, "feedback": "Это очень распространенная ошибка новичков.", "error_type": null, "order_num": "D"}
+        ],
+        "explanation": "Нельзя структурно изменять коллекцию (удалять/добавлять) во время итерации for-each. Нужно использовать Iterator.remove()."
+      },
+      {
+        "type": "single_choice",
+        "difficulty": "basic",
+        "text": "Как удалить элемент из коллекции во время итерации БЕЗ опасности получить ошибку?",
+        "code_snippet": null,
+        "options": [
+          {"text": "Использовать итератор и метод Iterator.remove().", "is_correct": true, "feedback": "Это единственный безопасный способ для любых коллекций в однопоточной среде.", "error_type": null, "order_num": "A"},
+          {"text": "Использовать цикл for (int i=0; i<list.size(); i++) с list.remove(i).", "is_correct": false, "feedback": "Этот способ опасен, так как индексы сдвигаются, и можно пропустить элементы.", "error_type": "index_shift_error", "order_num": "B"},
+          {"text": "Использовать метод list.removeAll().", "is_correct": false, "feedback": "Это отдельная пакетная операция, не подходит для фильтрации по условию в цикле.", "error_type": null, "order_num": "C"},
+          {"text": "Использовать цикл for-each с break после удаления.", "is_correct": false, "feedback": "Break не спасет от исключения в момент вызова list.remove.", "error_type": "concurrent_modification", "order_num": "D"}
+        ],
+        "explanation": "Итератор отслеживает состояние коллекции. Для удаления по предикату в Java 8+ также можно использовать collection.removeIf(...)."
+      },
+      {
+        "type": "fill_gap",
+        "difficulty": "applied",
+        "text": "Напишите конструктор TreeSet, который сортирует строки по ДЛИНЕ, а при равной длине — по алфавиту.",
+        "code_snippet": "Set<String> set = new TreeSet<>((a, b) -> {\n    int cmp = Integer.compare(a.length(), b.length());\n    return cmp != 0 ? cmp : a._______________;\n});",
+        "options": [],
+        "explanation": "Правильный ответ: compareTo(b). Для логики 'по алфавиту' у строк уже есть естественный порядок.",
+        "expected_answer": "compareTo(b)"
+      },
+      {
+        "type": "single_choice",
+        "difficulty": "analytical",
+        "text": "[ОТРАБОТКА ОШИБКИ ИЗ ТЕСТА 1] В чем РАЗНИЦА между работой метода remove(Object o) в ArrayList и HashSet?",
+        "code_snippet": null,
+        "options": [
+          {"text": "Разницы нет, оба используют equals для поиска элемента.", "is_correct": false, "feedback": "Разница есть и она колоссальна с точки зрения производительности и внутреннего устройства.", "error_type": null, "order_num": "A"},
+          {"text": "ArrayList использует только equals, а HashSet — и hashCode, и equals.", "is_correct": true, "feedback": "Верно. HashSet сначала вычисляет hashCode, чтобы найти bucket, а уже там ищет через equals. ArrayList просто перебирает все элементы.", "error_type": null, "order_num": "B"},
+          {"text": "HashSet удаляет только по hashCode.", "is_correct": false, "feedback": "Одного hashCode недостаточно, equals обязателен для исключения коллизий.", "error_type": "contract_equals_hashcode", "order_num": "C"},
+          {"text": "ArrayList не поддерживает remove(Object o).", "is_correct": false, "feedback": "Поддерживает.", "error_type": null, "order_num": "D"}
+        ],
+        "explanation": "Это прямое последствие контракта из Теста 1. Без правильного hashCode метод remove в HashSet может не найти элемент."
+      },
+      {
+        "type": "sequence",
+        "difficulty": "applied",
+        "text": "Расположите операции в ПРАВИЛЬНОМ порядке для безопасного удаления всех элементов, удовлетворяющих условию, из List.",
+        "code_snippet": null,
+        "options": [],
+        "steps": [
+          {"text": "Получить Iterator.", "order_index": 1},
+          {"text": "Вызвать iterator.hasNext() в цикле while.", "order_index": 2},
+          {"text": "Получить элемент через iterator.next().", "order_index": 3},
+          {"text": "Проверить условие.", "order_index": 4},
+          {"text": "Вызвать iterator.remove().", "order_index": 5}
+        ],
+        "explanation": "Стандартный паттерн безопасного удаления: итератор -> цикл с hasNext() -> получение next() -> условие -> удаление через итератор."
+      },
+      {
+        "type": "single_choice",
+        "difficulty": "basic",
+        "text": "Какой метод в Map отвечает за безопасное получение значения, а если ключа нет — возврат значения по умолчанию?",
+        "code_snippet": null,
+        "options": [
+          {"text": "get(key)", "is_correct": false, "feedback": "Он вернет null, если ключа нет.", "error_type": null, "order_num": "A"},
+          {"text": "getOrDefault(key, defaultValue)", "is_correct": true, "feedback": "Да, этот метод (доступен с Java 8) решает проблему null.", "error_type": null, "order_num": "B"},
+          {"text": "computeIfAbsent(key, ...)", "is_correct": false, "feedback": "Этот метод ВЫЧИСЛЯЕТ и кладет значение, если ключа нет, а не просто возвращает default.", "error_type": "map_methods_confusion", "order_num": "C"},
+          {"text": "putIfAbsent(key, defaultValue)", "is_correct": false, "feedback": "Этот метод добавляет значение, если его нет, и возвращает старое (или null). Не идеален для простого получения.", "error_type": "map_methods_confusion", "order_num": "D"}
+        ],
+        "explanation": "getOrDefault — самый безопасный и читаемый способ получить значение без риска NPE."
+      }
+    ]
+  }
+]

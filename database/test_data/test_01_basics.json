@@ -1,0 +1,135 @@
+[
+  {
+    "test_title": "Основы коллекций: List, Set и контракты",
+    "test_description": "Проверка базового понимания иерархии List/Set, нюансов ArrayList, а также критически важного контракта между equals и hashCode. Направлен на выявление путаницы между Set и List, а также игнорирования hashCode.",
+    "order_num": 1,
+    "questions": [
+      {
+        "type": "single_choice",
+        "difficulty": "basic",
+        "text": "Какой интерфейс является КОРНЕМ всех коллекций, хранящих элементы (не пары ключ-значение)?",
+        "code_snippet": null,
+        "options": [
+          {"text": "Iterable", "is_correct": false, "feedback": "Iterable — это основа для перебора, но не корень иерархии хранения.", "error_type": "hierarchy_confusion", "order_num": "A"},
+          {"text": "Collection", "is_correct": true, "feedback": "Верно. Интерфейс Collection расширяет Iterable и является родителем List, Set и Queue.", "error_type": null, "order_num": "B"},
+          {"text": "Map", "is_correct": false, "feedback": "Map не наследует Collection. Это отдельная ветвь иерархии.", "error_type": "hierarchy_confusion", "order_num": "C"},
+          {"text": "List", "is_correct": false, "feedback": "List — это дочерний интерфейс, а не корень.", "error_type": "hierarchy_confusion", "order_num": "D"}
+        ],
+        "explanation": "Иерархия начинается с интерфейса Collection, который определяет базовое поведение для всех коллекций элементов."
+      },
+      {
+        "type": "multiple_choice",
+        "difficulty": "applied",
+        "text": "Какие утверждения о ArrayList ВЕРНЫ? (Выберите 2)",
+        "code_snippet": null,
+        "options": [
+          {"text": "ArrayList синхронизирован и потокобезопасен 'из коробки'.", "is_correct": false, "feedback": "ArrayList не потокобезопасен. Для этого нужно использовать Collections.synchronizedList.", "error_type": "thread_safety_fallacy", "order_num": "A"},
+          {"text": "ArrayList автоматически расширяется при добавлении элементов сверх capacity.", "is_correct": true, "feedback": "Верно. При переполнении создается новый массив, и данные копируются.", "error_type": null, "order_num": "B"},
+          {"text": "В основе ArrayList лежит обычный массив (Object[]).", "is_correct": true, "feedback": "Да, ArrayList — это обертка над динамически расширяемым массивом.", "error_type": null, "order_num": "C"},
+          {"text": "Доступ к элементу по индексу в ArrayList выполняется за O(log n).", "is_correct": false, "feedback": "Доступ по индексу происходит за константное время O(1).", "error_type": "complexity_misunderstanding", "order_num": "D"}
+        ],
+        "explanation": "ArrayList — это надстройка над массивом, обеспечивающая O(1) доступ по индексу и не являющаяся потокобезопасной."
+      },
+      {
+        "type": "single_choice",
+        "difficulty": "basic",
+        "text": "Что произойдет при попытке добавить дубликат в HashSet?",
+        "code_snippet": null,
+        "options": [
+          {"text": "Будет выброшено исключение.", "is_correct": false, "feedback": "Исключения не будет.", "error_type": null, "order_num": "A"},
+          {"text": "Элемент заменит существующий.", "is_correct": false, "feedback": "HashSet не заменяет элемент при дублировании (в отличие от Map с ключами).", "error_type": "set_vs_map_behavior", "order_num": "B"},
+          {"text": "Элемент не будет добавлен, метод add() вернет false.", "is_correct": true, "feedback": "Именно так. HashSet использует Map, и при наличии такого же ключа метод put не перезаписывает значение, а add возвращает false.", "error_type": null, "order_num": "C"},
+          {"text": "Элемент будет добавлен, если у него другой hashCode.", "is_correct": false, "feedback": "Понятие дубликата в Set определяется методами equals. Если объекты равны по equals, они являются дубликатами независимо от hashCode.", "error_type": "equals_hashcode_myth", "order_num": "D"}
+        ],
+        "explanation": "HashSet.add(E e) возвращает false, если такой элемент уже существует (определяется через equals)."
+      },
+      {
+        "type": "multiple_choice",
+        "difficulty": "analytical",
+        "text": "Разработчик создал класс Person с полями String name и int age. Он переопределил метод equals(), но ЗАБЫЛ переопределить hashCode(). Какие проблемы могут возникнуть при использовании объектов Person в качестве ключей HashMap? (Выберите 2)",
+        "code_snippet": null,
+        "options": [
+          {"text": "Код не скомпилируется.", "is_correct": false, "feedback": "Компиляция пройдет успешно.", "error_type": null, "order_num": "A"},
+          {"text": "Два логически одинаковых объекта могут попасть в разные bucket'ы, и HashMap будет считать их разными ключами.", "is_correct": true, "feedback": "Верно. Это основная проблема. HashMap использует hashCode для определения корзины.", "error_type": "contract_equals_hashcode", "order_num": "B"},
+          {"text": "При вызове map.get(key2) для объекта, логически равного key1, можно получить null.", "is_correct": true, "feedback": "Абсолютно верно. HashMap сначала проверит hashCode, и если он разный, то не найдет элемент, даже если equals возвращает true.", "error_type": "contract_equals_hashcode", "order_num": "C"},
+          {"text": "Возникнет утечка памяти (memory leak).", "is_correct": false, "feedback": "Это не прямая типичная проблема нарушения контракта. Утечка скорее характерна для неаккуратного использования Ссылок.", "error_type": null, "order_num": "D"}
+        ],
+        "explanation": "Контракт гласит: если a.equals(b) == true, то a.hashCode() == b.hashCode(). Без этого HashMap не сможет найти ключ."
+      },
+      {
+        "type": "code_analysis",
+        "difficulty": "applied",
+        "text": "Что выведет следующий код?",
+        "code_snippet": "List<String> list = new ArrayList<>();\nlist.add(\"A\");\nlist.add(\"B\");\nlist.add(1, \"C\");\nSystem.out.println(list);",
+        "options": [
+          {"text": "[A, B, C]", "is_correct": false, "feedback": "Это произошло бы при добавлении в конец.", "error_type": "order_misunderstanding", "order_num": "A"},
+          {"text": "[A, C, B]", "is_correct": true, "feedback": "Метод add(1, \"C\") вставляет элемент на позицию 1, сдвигая элемент \"B\" вправо.", "error_type": null, "order_num": "B"},
+          {"text": "[C, A, B]", "is_correct": false, "feedback": "Это было бы при add(0, \"C\").", "error_type": "order_misunderstanding", "order_num": "C"},
+          {"text": "Ошибка компиляции.", "is_correct": false, "feedback": "Код корректен.", "error_type": null, "order_num": "D"}
+        ],
+        "explanation": "Метод add(index, element) вставляет элемент на указанную позицию, сдвигая остальные."
+      },
+      {
+        "type": "single_choice",
+        "difficulty": "basic",
+        "text": "Какую коллекцию лучше использовать, если нужен список с быстрой вставкой/удалением в середине большого списка?",
+        "code_snippet": null,
+        "options": [
+          {"text": "ArrayList", "is_correct": false, "feedback": "ArrayList требует сдвига элементов, что дорого (O(n)).", "error_type": "complexity_misunderstanding", "order_num": "A"},
+          {"text": "LinkedList", "is_correct": true, "feedback": "LinkedList обеспечивает вставку/удаление за O(1), если есть ссылка на узел.", "error_type": null, "order_num": "B"},
+          {"text": "HashSet", "is_correct": false, "feedback": "HashSet не сохраняет порядок и не поддерживает индексацию.", "error_type": "hierarchy_confusion", "order_num": "C"},
+          {"text": "Vector", "is_correct": false, "feedback": "Vector (устаревший аналог ArrayList) тоже основан на массиве.", "error_type": "complexity_misunderstanding", "order_num": "D"}
+        ],
+        "explanation": "LinkedList реализует двусвязный список, поэтому вставка в середину (при известном узле) выполняется быстро."
+      },
+      {
+        "type": "code_analysis",
+        "difficulty": "applied",
+        "text": "Что произойдет при выполнении этого кода?",
+        "code_snippet": "Set<Integer> set = new HashSet<>();\nset.add(1);\nset.add(2);\nset.add(1);\nSystem.out.println(set.size());",
+        "options": [
+          {"text": "3", "is_correct": false, "feedback": "Set не допускает дублирования.", "error_type": null, "order_num": "A"},
+          {"text": "2", "is_correct": true, "feedback": "Второй вызов add(1) проигнорируется, размер останется 2.", "error_type": null, "order_num": "B"},
+          {"text": "Исключение времени выполнения", "is_correct": false, "feedback": "Исключения не будет.", "error_type": null, "order_num": "C"},
+          {"text": "1", "is_correct": false, "feedback": "Элемент 2 тоже добавится.", "error_type": null, "order_num": "D"}
+        ],
+        "explanation": "HashSet гарантирует уникальность элементов. Повторный add вернет false."
+      },
+      {
+        "type": "single_choice",
+        "difficulty": "basic",
+        "text": "Какой интерфейс гарантирует порядок элементов в порядке их добавления?",
+        "code_snippet": null,
+        "options": [
+          {"text": "HashSet", "is_correct": false, "feedback": "HashSet не гарантирует никакого порядка.", "error_type": "order_confusion", "order_num": "A"},
+          {"text": "TreeSet", "is_correct": false, "feedback": "TreeSet сортирует элементы (natural ordering или Comparator).", "error_type": "order_confusion", "order_num": "B"},
+          {"text": "ArrayList", "is_correct": true, "feedback": "ArrayList сохраняет порядок добавления и позволяет доступ по индексу.", "error_type": null, "order_num": "C"},
+          {"text": "HashMap", "is_correct": false, "feedback": "HashMap до Java 8 мог менять порядок. Сейчас порядок бакетов детерминирован, но это не контракт 'порядка добавления'.", "error_type": "order_confusion", "order_num": "D"}
+        ],
+        "explanation": "Для порядка добавления из List подходит ArrayList, из Set — LinkedHashSet."
+      },
+      {
+        "type": "fill_gap",
+        "difficulty": "applied",
+        "text": "Заполните пропуски в коде, чтобы корректно проверить, что ArrayList не пуст перед получением элемента.",
+        "code_snippet": "List<String> items = getItems();\nif (items != null && ______________) {\n    String first = items.get(0);\n}",
+        "options": [], // fill_gap не имеет вариантов ответа
+        "explanation": "Правильный ответ: !items.isEmpty(). Проверка на null и на пустоту — стандартный защитный паттерн. Типичная ошибка — проверка только на null.",
+        "expected_answer": "!items.isEmpty()"
+      },
+      {
+        "type": "single_choice",
+        "difficulty": "applied",
+        "text": "Как получить НЕИЗМЕНЯЕМЫЙ список из существующего?",
+        "code_snippet": null,
+        "options": [
+          {"text": "Collections.unmodifiableList(list)", "is_correct": true, "feedback": "Это стандартный способ создания представления только для чтения.", "error_type": null, "order_num": "A"},
+          {"text": "List.copyOf(list)", "is_correct": false, "feedback": "Тоже вернет неизменяемую копию, но начиная с Java 10. Однако классический способ в вопросе — unmodifiableList.", "error_type": "immutability_methods", "order_num": "B"},
+          {"text": "list.clone()", "is_correct": false, "feedback": "Clone вернет изменяемую копию.", "error_type": "immutability_misunderstanding", "order_num": "C"},
+          {"text": "Collections.synchronizedList(list)", "is_correct": false, "feedback": "Это делает список потокобезопасным, а не неизменяемым.", "error_type": "immutability_misunderstanding", "order_num": "D"}
+        ],
+        "explanation": "Collections.unmodifiableList возвращает представление, которое бросает исключение при попытке модификации."
+      }
+    ]
+  }
+]
