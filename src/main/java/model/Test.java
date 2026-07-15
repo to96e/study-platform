@@ -10,6 +10,7 @@ public class Test {
     private String description;
     private Integer orderNum;
     private LocalDateTime createdAt;
+    private Boolean completed;
 
     // Constructors
     public Test(){};
@@ -39,6 +40,10 @@ public class Test {
         return createdAt;
     }
 
+    public Boolean getCompleted() {
+        return completed;
+    }
+
     // Setters
     public void setId(Integer id){
         this.id = id;
@@ -64,6 +69,10 @@ public class Test {
         this.createdAt = createdAt;
     }
 
+    public void setCompleted(Boolean completed) {
+        this.completed = completed;
+    }
+
     @Override
     public String toString() {
         return "Test{" +
@@ -73,6 +82,7 @@ public class Test {
                 ", description='" + description + '\'' +
                 ", orderNum=" + orderNum +
                 ", createdAt=" + createdAt +
+                ", completed=" + completed +
                 '}';
     }
 
