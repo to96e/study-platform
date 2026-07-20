@@ -1,10 +1,12 @@
 package service;
 
 import model.*;
+import repository.JdbcTestRepository;
 import repository.TestRepository;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 public class TestServiceImpl implements TestService {
@@ -164,5 +166,10 @@ public class TestServiceImpl implements TestService {
     public Question getQuestionById(Integer questionId) {
         return testRepository.findQuestionById(questionId)
                 .orElseThrow(() -> new RuntimeException("Question not found: " + questionId));
+    }
+
+    @Override
+    public Map<Integer, TestAttempt> getLastAttempts(Integer userId) {
+        return ((JdbcTestRepository) testRepository).getLastAttemptsForTests(userId);
     }
 }

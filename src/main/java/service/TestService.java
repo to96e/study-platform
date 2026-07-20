@@ -3,6 +3,7 @@ package service;
 import model.*;
 
 import java.util.List;
+import java.util.Map;
 
 public interface TestService {
     List<Test> getAllTests();
@@ -13,4 +14,5 @@ public interface TestService {
     TestAttempt getAttempt(Integer attemptId);
     List<Question> getQuestionsWithOptions(Integer testId);
     Question getQuestionById(Integer questionId);
+    Map<Integer, TestAttempt> getLastAttempts(Integer userId);
 }

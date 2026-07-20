@@ -229,10 +229,8 @@
             topics = await topicsResp.json();
             tests = await testsResp.json();
 
-            tests.forEach(t => {
-                t.completed = t.bestScore > 0;
-                t.hasAttempts = t.totalAttempts > 0;
-            });
+            // Данные уже содержат completed, hasAttempts, bestScore из API
+            // Дополнительная обработка не нужна
 
             updateStats();
             calculateLayout();
@@ -439,14 +437,14 @@
         ctx.fillStyle = 'white'; ctx.font = 'bold 13px "Segoe UI"';
         ctx.fillText(test.title.length > 28 ? test.title.substring(0,28)+'...' : test.title, x + 14, y + 25);
 
-        // ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.font = '10px "Segoe UI"';
-        // ctx.fillText(`📝 ${test.questionCount || '?'} вопросов`, x + 14, y + 48);
+        ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.font = '10px "Segoe UI"';
+        ctx.fillText(`📝 ${test.questionCount || '?'} вопросов`, x + 14, y + 48);
 
-        // ctx.textAlign = 'right';
-        // if (test.completed) { ctx.fillStyle = '#4caf50'; ctx.font = '14px "Segoe UI"'; ctx.fillText('✅ Пройден', x + width - 10, y + 25); }
-        // else if (test.hasAttempts) { ctx.fillStyle = '#ff9800'; ctx.font = '10px "Segoe UI"'; ctx.fillText('▶ Продолжить', x + width - 10, y + 25); }
-        // else { ctx.fillStyle = 'rgba(102,126,234,0.8)'; ctx.font = '10px "Segoe UI"'; ctx.fillText('▶ Пройти', x + width - 10, y + 25); }
-        // ctx.textAlign = 'start';
+        ctx.textAlign = 'right';
+        if (test.completed) { ctx.fillStyle = '#4caf50'; ctx.font = '14px "Segoe UI"'; ctx.fillText('✅ Пройден', x + width - 10, y + 25); }
+        else if (test.hasAttempts) { ctx.fillStyle = '#ff9800'; ctx.font = '10px "Segoe UI"'; ctx.fillText('▶ Продолжить', x + width - 10, y + 25); }
+        else { ctx.fillStyle = 'rgba(102,126,234,0.8)'; ctx.font = '10px "Segoe UI"'; ctx.fillText('▶ Пройти', x + width - 10, y + 25); }
+        ctx.textAlign = 'start';
 
         if (isHov) { ctx.strokeStyle = 'rgba(102,126,234,0.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x, y, width, height, 8); ctx.stroke(); }
         ctx.shadowBlur = 0;

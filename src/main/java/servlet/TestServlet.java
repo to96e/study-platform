@@ -49,11 +49,42 @@ public class TestServlet extends HttpServlet {
                 return;
             }
 
-            // GET /test/api/all - получить все тесты
+            // GET /test/api/all - получить все тесты со статусом
             if ("/api/all".equals(path)) {
                 resp.setContentType("application/json; charset=UTF-8");
+
+                int userId = 1; // Временно, потом из сессии
                 List<Test> allTests = testService.getAllTests();
-                mapper.writeValue(resp.getWriter(), allTests);
+                Map<Integer, TestAttempt> lastAttempts = testService.getLastAttempts(userId);
+
+                // Добавляем статус к каждому тесту
+                List<Map<String, Object>> testsWithStatus = new ArrayList<>();
+                for (Test test : allTests) {
+                    Map<String, Object> testMap = new HashMap<>();
+                    testMap.put("id", test.getId());
+                    testMap.put("topicId", test.getTopicId());
+                    testMap.put("title", test.getTitle());
+                    testMap.put("description", test.getDescription());
+                    testMap.put("orderNum", test.getOrderNum());
+                    testMap.put("createdAt", test.getCreatedAt());
+                    testMap.put("questionCount", getQuestionCount(test.getId()));
+
+                    TestAttempt lastAttempt = lastAttempts.get(test.getId());
+                    if (lastAttempt != null) {
+                        testMap.put("completed", "completed".equals(lastAttempt.getStatus()));
+                        testMap.put("hasAttempts", true);
+                        testMap.put("bestScore", lastAttempt.getScore());
+                        testMap.put("lastAttemptId", lastAttempt.getId());
+                    } else {
+                        testMap.put("completed", false);
+                        testMap.put("hasAttempts", false);
+                        testMap.put("bestScore", 0);
+                    }
+
+                    testsWithStatus.add(testMap);
+                }
+
+                mapper.writeValue(resp.getWriter(), testsWithStatus);
                 return;
             }
 
@@ -161,4 +192,13 @@ public class TestServlet extends HttpServlet {
             resp.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, e.getMessage());
         }
     }
+
+    private int getQuestionCount(Integer testId) {
+        try {
+            return testService.getQuestionsWithOptions(testId).size();
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
 }

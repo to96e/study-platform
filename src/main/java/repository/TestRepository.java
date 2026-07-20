@@ -4,6 +4,7 @@ package repository;
 import model.*;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public interface TestRepository {
@@ -13,6 +14,7 @@ public interface TestRepository {
     List<Question> findQuestionsByTestId(Integer testId);
     List<AnswerOption> findAnswerOptionsByQuestionId(Integer questionId);
     Optional<Question> findQuestionById(Integer questionId);
+    Map<Integer, TestAttempt> getLastAttemptsForTests(Integer userId);
 
     // Методы для попыток
     TestAttempt startAttempt(Integer userId, Integer testId);

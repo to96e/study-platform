@@ -7,9 +7,7 @@ import util.DatabaseConnectionManager;
 import javax.sql.DataSource;
 import java.sql.*;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 public class JdbcTestRepository implements TestRepository {
 
@@ -224,7 +222,6 @@ public class JdbcTestRepository implements TestRepository {
         return userAnswers;
     }
 
-    // В JdbcTestRepository.java
     public Optional<Question> findQuestionById(Integer questionId) {
         String sql = "SELECT id, test_id, type, difficulty, text, code_snippet, explanation, " +
                 "points, order_num, expected_answer " +
@@ -246,6 +243,30 @@ public class JdbcTestRepository implements TestRepository {
             throw new RuntimeException("Failed to find question by id: " + questionId, e);
         }
         return Optional.empty();
+    }
+
+    // В JdbcTestRepository.java
+    public Map<Integer, TestAttempt> getLastAttemptsForTests(Integer userId) {
+        String sql = """
+        SELECT DISTINCT ON (test_id) id, user_id, test_id, started_at, completed_at, score, status
+        FROM test_attempts 
+        WHERE user_id = ? 
+        ORDER BY test_id, started_at DESC
+    """;
+
+        Map<Integer, TestAttempt> result = new HashMap<>();
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, userId);
+            ResultSet rs = stmt.executeQuery();
+            while (rs.next()) {
+                TestAttempt attempt = mapAttempt(rs);
+                result.put(attempt.getTestId(), attempt);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to get last attempts", e);
+        }
+        return result;
     }
 
     // --- Helper Methods for Mapping ResultSets ---
