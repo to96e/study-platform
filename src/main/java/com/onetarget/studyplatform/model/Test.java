@@ -1,7 +1,6 @@
-package model;
+package com.onetarget.studyplatform.model;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 public class Test {
     private Integer id;

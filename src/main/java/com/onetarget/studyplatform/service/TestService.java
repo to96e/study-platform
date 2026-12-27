@@ -1,6 +1,6 @@
-package service;
+package com.onetarget.studyplatform.service;
 
-import model.*;
+import com.onetarget.studyplatform.model.*;
 
 import java.util.List;
 import java.util.Map;

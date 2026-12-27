@@ -1,11 +1,10 @@
-package util;
+package com.onetarget.studyplatform.util;
 
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 
 import javax.sql.DataSource;
-import java.util.Properties;
 
 public class DatabaseConnectionManager {
 
@@ -19,7 +18,7 @@ public class DatabaseConnectionManager {
 
             config.setJdbcUrl("jdbc:postgresql://localhost:5432/study_platform?characterEncoding=UTF-8");
             config.setUsername("postgres");
-            config.setPassword("root");
+            config.setPassword("postgres");
             config.setDriverClassName("org.postgresql.Driver");
 
             return new HikariDataSource(config);

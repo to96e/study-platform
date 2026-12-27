@@ -1,4 +1,4 @@
-package exception;
+package com.onetarget.studyplatform.exception;
 
 public class SessionNotFoundException extends RuntimeException{
     private final Integer sessionId;

@@ -1,15 +1,14 @@
-package service;
+package com.onetarget.studyplatform.service;
 
-import exception.TopicNotFoundException;
-import model.StudySession;
-import model.Topic;
-import repository.StudySessionRepository;
-import repository.TopicRepository;
+import com.onetarget.studyplatform.exception.TopicNotFoundException;
+import com.onetarget.studyplatform.model.StudySession;
+import com.onetarget.studyplatform.model.Topic;
+import com.onetarget.studyplatform.repository.StudySessionRepository;
+import com.onetarget.studyplatform.repository.TopicRepository;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class StudyServiceImpl implements StudyService{
 

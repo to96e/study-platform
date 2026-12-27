@@ -1,12 +1,9 @@
-package repository;
+package com.onetarget.studyplatform.repository;
 
-import model.Topic;
+import com.onetarget.studyplatform.model.Topic;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicInteger;
 
 public interface TopicRepository {
     List<Topic> findAll();

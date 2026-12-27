@@ -1,21 +1,10 @@
-package com.onetarget;
+package com.onetarget.studyplatform;
 
-import exception.DatabaseException;
-import exception.SessionNotFoundException;
-import exception.TopicNotFoundException;
-import model.*;
-import repository.*;
-import service.StudyService;
-import service.StudyServiceImpl;
-import service.TestService;
-import service.TestServiceImpl;
-import util.DatabaseConnectionManager;
-
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
-import java.sql.Statement;
-import java.util.HashMap;
+import com.onetarget.studyplatform.repository.*;
+import com.onetarget.studyplatform.service.StudyService;
+import com.onetarget.studyplatform.service.StudyServiceImpl;
+import com.onetarget.studyplatform.service.TestService;
+import com.onetarget.studyplatform.service.TestServiceImpl;
 
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.

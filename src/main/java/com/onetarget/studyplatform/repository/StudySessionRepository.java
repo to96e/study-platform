@@ -1,6 +1,6 @@
-package repository;
+package com.onetarget.studyplatform.repository;
 
-import model.StudySession;
+import com.onetarget.studyplatform.model.StudySession;
 
 import java.util.List;
 import java.util.Optional;

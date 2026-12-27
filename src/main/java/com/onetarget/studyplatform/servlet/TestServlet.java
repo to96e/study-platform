@@ -1,5 +1,5 @@
-// src/main/java/servlet/TestServlet.java
-package servlet;
+// src/main/java/com.onetarget.studyplatform.servlet/TestServlet.java
+package com.onetarget.studyplatform.servlet;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -8,14 +8,13 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import model.*;
-import repository.JdbcTestRepository;
-import service.TestService;
-import service.TestServiceImpl;
+import com.onetarget.studyplatform.model.*;
+import com.onetarget.studyplatform.repository.JdbcTestRepository;
+import com.onetarget.studyplatform.service.TestService;
+import com.onetarget.studyplatform.service.TestServiceImpl;
 
 import java.io.IOException;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @WebServlet("/test/*")
 public class TestServlet extends HttpServlet {

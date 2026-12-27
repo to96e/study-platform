@@ -1,8 +1,8 @@
-// src/main/java/repository/JdbcTestRepository.java
-package repository;
+// src/main/java/com.onetarget.studyplatform.repository/JdbcTestRepository.java
+package com.onetarget.studyplatform.repository;
 
-import model.*;
-import util.DatabaseConnectionManager;
+import com.onetarget.studyplatform.model.*;
+import com.onetarget.studyplatform.util.DatabaseConnectionManager;
 
 import javax.sql.DataSource;
 import java.sql.*;

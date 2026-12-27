@@ -1,12 +1,11 @@
-package repository;
+package com.onetarget.studyplatform.repository;
 
-import exception.DatabaseException;
-import model.Topic;
-import util.DatabaseConnectionManager;
+import com.onetarget.studyplatform.exception.DatabaseException;
+import com.onetarget.studyplatform.model.Topic;
+import com.onetarget.studyplatform.util.DatabaseConnectionManager;
 
 import java.sql.*;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 

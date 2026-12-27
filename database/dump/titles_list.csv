@@ -59,7 +59,7 @@ id|title
 81|Методы wait, notify, notifyAll
 82|DeadLock
 32|Класс String. Методы
-83|Пакет java.util.concurent
+83|Пакет java.com.onetarget.studyplatform.util.concurent
 84|Atomic
 85|Lock
 86|ThreadPool. Future. Callable

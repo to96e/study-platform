@@ -1,4 +1,4 @@
-package servlet;
+package com.onetarget.studyplatform.servlet;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.ServletException;
@@ -6,14 +6,12 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import repository.JdbcStudySessionRepository;
-import repository.JdbcTopicRepository;
-import repository.TopicRepository;
-import service.StudyService;
-import service.StudyServiceImpl;
+import com.onetarget.studyplatform.repository.JdbcStudySessionRepository;
+import com.onetarget.studyplatform.repository.JdbcTopicRepository;
+import com.onetarget.studyplatform.service.StudyService;
+import com.onetarget.studyplatform.service.StudyServiceImpl;
 
 import java.io.IOException;
-import java.util.HashMap;
 
 @WebServlet("/sessions/*")
 public class SessionServlet extends HttpServlet {

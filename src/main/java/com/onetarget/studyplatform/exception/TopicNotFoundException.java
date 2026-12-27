@@ -1,4 +1,4 @@
-package exception;
+package com.onetarget.studyplatform.exception;
 
 public class TopicNotFoundException extends RuntimeException{
     private final Integer topicId;

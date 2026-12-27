@@ -1,7 +1,7 @@
-package service;
+package com.onetarget.studyplatform.service;
 
-import model.StudySession;
-import model.Topic;
+import com.onetarget.studyplatform.model.StudySession;
+import com.onetarget.studyplatform.model.Topic;
 
 import java.util.List;
 import java.util.Optional;

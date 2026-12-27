@@ -1,22 +1,21 @@
-package servlet;
+package com.onetarget.studyplatform.servlet;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import exception.TopicNotFoundException;
+import com.onetarget.studyplatform.exception.TopicNotFoundException;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import model.Topic;
-import repository.JdbcStudySessionRepository;
-import repository.JdbcTopicRepository;
-import service.StudyService;
-import service.StudyServiceImpl;
+import com.onetarget.studyplatform.model.Topic;
+import com.onetarget.studyplatform.repository.JdbcStudySessionRepository;
+import com.onetarget.studyplatform.repository.JdbcTopicRepository;
+import com.onetarget.studyplatform.service.StudyService;
+import com.onetarget.studyplatform.service.StudyServiceImpl;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -225,7 +224,7 @@ public class TopicServlet extends HttpServlet {
             }
 
             // Сохраняем (теперь у topic есть id, поэтому репозиторий вызовет UPDATE)
-            service.updateTopic(topic);  // или просто repository.save(topic)
+            service.updateTopic(topic);  // или просто com.onetarget.studyplatform.repository.save(topic)
 
             resp.setContentType("application/json");
             resp.getWriter().write("{\"success\": true}");
@@ -248,7 +247,7 @@ public class TopicServlet extends HttpServlet {
 //            if (idParam != null) {
 //                try {
 //                    Integer topicId = Integer.parseInt(idParam);
-//                    Topic topic = service.getById(topicId).orElse(null);
+//                    Topic topic = com.onetarget.studyplatform.service.getById(topicId).orElse(null);
 //
 //                    if (topic != null) {
 //                        if (newParentIdParam != null && !newParentIdParam.isEmpty()) {

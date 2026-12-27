@@ -1,8 +1,8 @@
-package service;
+package com.onetarget.studyplatform.service;
 
-import model.*;
-import repository.JdbcTestRepository;
-import repository.TestRepository;
+import com.onetarget.studyplatform.model.*;
+import com.onetarget.studyplatform.repository.JdbcTestRepository;
+import com.onetarget.studyplatform.repository.TestRepository;
 
 import java.util.Arrays;
 import java.util.List;

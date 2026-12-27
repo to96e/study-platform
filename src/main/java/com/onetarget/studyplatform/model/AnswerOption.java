@@ -1,5 +1,5 @@
-// src/main/java/model/AnswerOption.java
-package model;
+// src/main/java/com.onetarget.studyplatform.model/AnswerOption.java
+package com.onetarget.studyplatform.model;
 
 public class AnswerOption {
     private Integer id;

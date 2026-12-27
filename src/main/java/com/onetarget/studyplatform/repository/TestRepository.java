@@ -1,7 +1,7 @@
-// src/main/java/repository/TestRepository.java
-package repository;
+// src/main/java/com.onetarget.studyplatform.repository/TestRepository.java
+package com.onetarget.studyplatform.repository;
 
-import model.*;
+import com.onetarget.studyplatform.model.*;
 
 import java.util.List;
 import java.util.Map;

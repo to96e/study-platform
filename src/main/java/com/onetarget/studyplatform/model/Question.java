@@ -1,5 +1,5 @@
-// src/main/java/model/Question.java
-package model;
+// src/main/java/com.onetarget.studyplatform.model/Question.java
+package com.onetarget.studyplatform.model;
 
 import java.util.List;
 

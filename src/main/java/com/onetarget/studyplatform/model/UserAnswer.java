@@ -1,5 +1,5 @@
-// src/main/java/model/UserAnswer.java
-package model;
+// src/main/java/com.onetarget.studyplatform.model/UserAnswer.java
+package com.onetarget.studyplatform.model;
 
 import java.time.LocalDateTime;
 
